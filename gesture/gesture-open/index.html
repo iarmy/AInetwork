@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>从「会用」到「善用」· 开场隔空手势演示</title>
+<style>
+  :root {
+    --bg: #05080d;
+    --panel: rgba(13, 19, 27, 0.86);
+    --line: rgba(255, 255, 255, 0.09);
+    --ink: #eaf1f8;
+    --dim: #8b9bac;
+    --cyan: #3ee0f0;
+    --amber: #ffb454;
+    --red: #ff6b6b;
+    --green: #4ade80;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--ink);
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #cv { position: absolute; inset: 0; width: 100vw; height: 100vh; display: block; }
+
+  /* ---------- 顶栏 ---------- */
+  #topbar {
+    position: absolute; top: 18px; left: 26px; right: 26px; transition: opacity .5s;
+    display: flex; align-items: center; gap: 18px;
+    pointer-events: none; z-index: 6;
+  }
+  #stageName {
+    font-size: 19px; font-weight: 600; letter-spacing: 1px;
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 8px 18px; border-radius: 999px; white-space: nowrap;
+  }
+  #dots { display: flex; gap: 8px; align-items: center; }
+  .dot {
+    width: 26px; height: 4px; border-radius: 999px;
+    background: rgba(255,255,255,0.16); transition: background .4s, width .4s;
+  }
+  .dot.done { background: rgba(62,224,240,0.45); }
+  .dot.now  { background: var(--cyan); width: 42px; }
+  #gestureChip {
+    margin-left: auto; font-size: 15px; color: var(--dim);
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 7px 15px; border-radius: 999px; white-space: nowrap;
+  }
+  #gestureChip b { color: var(--cyan); font-weight: 600; }
+
+  /* ---------- 幕 ---------- */
+  .scene {
+    position: absolute; inset: 0; z-index: 4;
+    opacity: 0; pointer-events: none; transition: opacity .45s ease;
+  }
+  .scene.on { opacity: 1; pointer-events: auto; }
+
+  .card {
+    background: linear-gradient(160deg, rgba(18,26,36,0.92), rgba(11,16,23,0.86));
+    border: 1px solid var(--line); border-radius: 22px;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+    backdrop-filter: blur(16px);
+  }
+  .kicker {
+    display: inline-block; font-size: 14px; letter-spacing: 3px; color: var(--cyan);
+    border: 1px solid rgba(62,224,240,0.35); border-radius: 999px;
+    padding: 4px 12px; margin-bottom: 18px;
+  }
+  h1.title { margin: 0; font-size: clamp(34px, 3.4vw, 54px); font-weight: 800; letter-spacing: 1px; line-height: 1.25; }
+  h1.title .hl  { color: var(--cyan); }
+  h1.title .hl2 { color: var(--amber); }
+  .sub { margin: 12px 0 0; font-size: 17px; color: var(--dim); line-height: 1.6; }
+
+  /* ---------- 幕一：看得见 ---------- */
+  #scSense .card {
+    position: absolute; left: 48px; top: 50%; transform: translateY(-50%);
+    width: min(540px, 40vw); padding: 34px 34px 30px;
+  }
+  .spec { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin: 26px 0 0; }
+  .spec > div { background: rgba(255,255,255,0.04); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+  .spec dt { font-size: 13px; color: var(--dim); letter-spacing: 1px; }
+  .spec dd { margin: 6px 0 0; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .spec dd small { font-size: 14px; color: var(--dim); font-weight: 500; margin-left: 4px; }
+  .spec dd.ok { color: var(--cyan); }
+  .tip {
+    margin-top: 22px; font-size: 19px; color: var(--ink);
+    border-left: 3px solid var(--amber); padding-left: 14px; line-height: 1.5;
+  }
+  .tip b { color: var(--amber); }
+
+  /* ---------- 幕二：数得清 ---------- */
+  #scCount .countWrap {
+    position: absolute; left: 48px; top: 74px; bottom: 116px;
+    width: min(800px, 55vw);
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  #scCount .ask h2 { margin: 0; font-size: clamp(26px, 2.3vw, 36px); font-weight: 800; line-height: 1.32; }
+  #scCount .ask h2 span { color: var(--cyan); }
+  #scCount .voteNote { margin-top: 14px; font-size: 17px; color: var(--dim); line-height: 1.5; white-space: nowrap; }
+  #scCount .voteNote b { color: var(--amber); }
+
+  #bars { display: flex; flex-direction: column; gap: 12px; }
+  .bar {
+    display: grid; grid-template-columns: 46px 1fr 92px 78px;
+    align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.035); border: 1px solid var(--line);
+    border-radius: 16px; padding: 12px 16px; transition: border-color .25s, background .25s;
+  }
+  .bar.hit { border-color: rgba(62,224,240,0.6); background: rgba(62,224,240,0.09); }
+  .bar .key {
+    font-size: 22px; font-weight: 800; color: var(--cyan); text-align: center;
+    background: rgba(62,224,240,0.1); border-radius: 10px; padding: 3px 0;
+  }
+  .bar .lab { font-size: 19px; line-height: 1.35; }
+  .bar .lab small { display: block; font-size: 14px; color: var(--dim); margin-top: 2px; }
+  .bar .track { height: 12px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .bar .fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, #2fb9c9, #3ee0f0);
+    transition: width .35s cubic-bezier(.2,.9,.2,1);
+  }
+  .bar .cnt { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar .cnt b { font-size: 26px; }
+  .bar .cnt small { display: block; font-size: 13px; color: var(--dim); }
+
+  #countFoot { margin-top: auto; font-size: 18px; color: var(--dim); }
+  #countFoot b { color: var(--amber); font-size: 20px; font-variant-numeric: tabular-nums; }
+
+  /* 摄像头小窗旁的指序灯 */
+  #fingerLeds { position: absolute; right: 28px; bottom: 348px; display: flex; gap: 10px; }
+  .led {
+    min-width: 40px; height: 40px; padding: 0 6px; border-radius: 999px;
+    border: 2px solid rgba(255,255,255,0.18);
+    display: grid; place-items: center; font-size: 13px; color: var(--dim);
+    transition: all .15s;
+  }
+  .led.on { background: var(--cyan); border-color: var(--cyan); color: #04212a; font-weight: 700; box-shadow: 0 0 18px rgba(62,224,240,0.55); }
+
+  /* ---------- 幕三：代表得了吗 ---------- */
+  #scGap .wrap {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 30px; padding: 0 60px;
+  }
+  .gapHead { display: flex; align-items: baseline; gap: 26px; }
+  .gapHead .big { font-size: clamp(64px, 8vw, 120px); font-weight: 800; letter-spacing: 2px; line-height: 1; }
+  .gapHead .big.n { color: var(--amber); font-variant-numeric: tabular-nums; }
+  .gapHead .then { font-size: clamp(24px, 2vw, 30px); color: var(--dim); align-self: center; }
+  .gapHead .then b { color: var(--red); font-size: clamp(38px, 3.4vw, 56px); vertical-align: -6px; }
+  .checks { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; max-width: 96vw; }
+  .check {
+    width: clamp(236px, 27vw, 336px); padding: 24px 26px; border-radius: 18px;
+    background: rgba(255,107,107,0.06); border: 1px solid rgba(255,107,107,0.32);
+    opacity: 0; transform: translateY(14px);
+  }
+  .check.on { animation: rise .5s cubic-bezier(.2,.9,.2,1) forwards; }
+  .check .x { font-size: 26px; color: var(--red); }
+  .check h3 { margin: 8px 0 6px; font-size: 21px; }
+  .check p { margin: 0; font-size: 17px; color: #a9b7c6; line-height: 1.6; }
+  .gapLine {
+    font-size: clamp(24px, 2.4vw, 34px); font-weight: 700; letter-spacing: 1px;
+    color: var(--ink); opacity: 0; transform: translateY(10px);
+  }
+  .gapLine.on { animation: rise .6s .2s cubic-bezier(.2,.9,.2,1) forwards; }
+  .gapLine .d { color: var(--dim); }
+  .gapLine .e { color: var(--green); }
+
+  /* ---------- 幕四：说得准吗 ---------- */
+  #scAudit .col {
+    position: absolute; top: 88px; bottom: auto;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  #scAudit .colL { left: 44px; width: min(760px, 54vw); }
+  #scAudit .colR { right: 44px; width: min(520px, 36vw); }
+  .colHead { font-size: 15px; letter-spacing: 2px; color: var(--dim); display: flex; align-items: center; gap: 10px; }
+  .colHead i { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); display: inline-block; }
+  .colHead.warn i { background: var(--red); }
+
+  #aiCard { padding: 26px 30px; flex: 0 0 auto; display: flex; flex-direction: column; min-height: 440px; }
+  .auditFoot {
+    margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .auditFoot .lbl { font-size: 13px; color: var(--dim); letter-spacing: 1px; white-space: nowrap; }
+  .pill {
+    flex: none; white-space: nowrap;
+    font-size: 14px; padding: 5px 11px; border-radius: 999px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line);
+    color: var(--dim); transition: all .35s;
+  }
+  .pill.ok {
+    background: rgba(255,107,107,0.16); border-color: rgba(255,107,107,0.5);
+    color: #ffb3ad; text-decoration: line-through;
+  }
+  .auditFoot .prog { margin-left: auto; font-size: 14px; color: var(--dim); white-space: nowrap; }
+  .auditFoot .prog b { font-size: 21px; color: var(--amber); font-variant-numeric: tabular-nums; }
+  #aiCard .meta { font-size: 14px; color: var(--dim); margin-bottom: 14px; }
+  .para {
+    margin: 0; font-size: clamp(21px, 1.8vw, 29px); flex: 1; line-height: 1.95; letter-spacing: .3px;
+    text-wrap: pretty;
+    text-indent: 2em;
+  }
+  .flaw {
+    border-bottom: 2px dashed var(--red); padding-bottom: 1px; cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .flaw.lit { background: rgba(255,107,107,0.22); }
+  .flaw.done {
+    border-bottom-color: rgba(255,107,107,0.25); color: var(--dim);
+    text-decoration: line-through; text-decoration-thickness: 2px;
+    background: none; text-decoration-color: rgba(255,107,107,0.6);
+  }
+  #aiCard.dim { opacity: .45; filter: grayscale(.5); transition: opacity .6s, filter .6s; }
+
+  #notes { display: flex; flex-direction: column; gap: 12px; }
+  #scAudit.done .colR { opacity: .28; transition: opacity .7s; }
+  .note {
+    border-left: 3px solid var(--red); background: rgba(255,107,107,0.07);
+    border-radius: 0 14px 14px 0; padding: 14px 18px;
+    opacity: 0; transform: translateX(16px); transition: opacity .45s, transform .45s;
+  }
+  .note.on { opacity: 1; transform: none; }
+  .note b { display: block; font-size: 15px; color: var(--red); margin-bottom: 4px; letter-spacing: 1px; }
+  .note p { margin: 0; font-size: 16px; line-height: 1.6; }
+  .noteN { color: var(--red); font-weight: 700; }
+  .noteIdle {
+    font-size: 17px; color: var(--dim); line-height: 1.7;
+    border: 1px dashed rgba(255,255,255,0.18); border-radius: 14px; padding: 16px 18px;
+  }
+  .noteIdle.hide { display: none; }
+
+  /* 改写卡 */
+  #rewrite {
+    position: absolute; left: 44px; right: 44px; bottom: 104px;
+    transform: translateY(24px) scale(.985); opacity: 0; pointer-events: none;
+    padding: 34px 40px; border-radius: 24px;
+    background: linear-gradient(150deg, rgba(9,26,22,0.97), rgba(8,16,20,0.97));
+    border: 1px solid rgba(74,222,128,0.4);
+    box-shadow: 0 30px 90px rgba(0,0,0,0.7), 0 0 0 1px rgba(74,222,128,0.12);
+    transition: opacity .6s, transform .6s cubic-bezier(.2,.9,.2,1);
+    z-index: 7;
+  }
+  #rewrite.on { opacity: 1; transform: none; }
+  #rewrite .kicker { color: var(--green); border-color: rgba(74,222,128,0.4); }
+  #rewrite h2 { margin: 0 0 10px; font-size: clamp(24px, 2.2vw, 32px); font-weight: 800; }
+  #rewrite p.q { margin: 0; font-size: clamp(18px, 1.4vw, 23px); line-height: 1.85; }
+  #rewrite p.q em { color: var(--green); font-style: normal; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .chip {
+    font-size: 15px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.32); color: #b6f5c8;
+  }
+
+  /* ---------- 幕五：揭题 ---------- */
+  #scReveal { display: none; }
+  #scReveal.on { display: block; }
+  #finalTitle {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) translateY(18px);
+    text-align: center; opacity: 0; transition: opacity 1s, transform 1s cubic-bezier(.2,.9,.2,1);
+    width: 92vw;
+  }
+  #finalTitle.on { opacity: 1; transform: translate(-50%, -50%); }
+  #finalTitle .main {
+    font-size: clamp(46px, 6.4vw, 108px); font-weight: 800; letter-spacing: 4px; line-height: 1.18;
+    color: #fff; text-shadow: 0 6px 50px rgba(62,224,240,0.35);
+  }
+  #finalTitle .main .a { color: var(--amber); }
+  #finalTitle .main .b { color: var(--cyan); }
+  #finalTitle .rule {
+    width: 96px; height: 3px; background: linear-gradient(90deg, var(--amber), var(--cyan));
+    margin: 30px auto; border-radius: 999px;
+  }
+  #finalTitle .sub2 {
+    font-size: clamp(19px, 1.9vw, 30px); color: #cfdae6; letter-spacing: 2px; line-height: 1.6;
+  }
+  #finalTitle .foot { margin-top: 30px; font-size: 16px; color: var(--dim); letter-spacing: 1px; }
+
+  /* ---------- 底栏 ---------- */
+  #hintBar {
+    position: absolute; left: 26px; right: 26px; bottom: 22px; z-index: 8;
+    display: flex; align-items: flex-end; gap: 16px;
+  }
+  #hint {
+    flex: 1; font-size: clamp(17px, 1.5vw, 22px); line-height: 1.5;
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 13px 20px; border-radius: 15px; backdrop-filter: blur(10px);
+  }
+  #hint .g { color: var(--amber); font-weight: 700; }
+  #btns { display: flex; gap: 10px; }
+  .btn {
+    cursor: pointer; font-size: 15px; color: var(--ink); white-space: nowrap;
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 11px 16px; border-radius: 12px; transition: background .15s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.12); }
+  #footNote {
+    position: absolute; right: 26px; bottom: 96px; z-index: 6; transition: opacity .5s;
+    font-size: 13px; color: rgba(139,155,172,0.7); letter-spacing: .5px;
+  }
+
+  /* ---------- 覆盖层 ---------- */
+  .overlay {
+    position: absolute; inset: 0; z-index: 30;
+    display: flex; flex-direction: column; gap: 22px;
+    align-items: center; justify-content: center; text-align: center;
+    background: radial-gradient(1100px 700px at 50% 40%, #0d1620 0%, #05080d 70%);
+    padding: 40px;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h1 { margin: 0; font-size: clamp(30px, 3.2vw, 46px); letter-spacing: 2px; }
+  .overlay p { margin: 0; font-size: 17px; color: var(--dim); line-height: 1.75; max-width: 720px; }
+  .overlay .mini { font-size: 14px; color: rgba(139,155,172,0.8); }
+  #startBtn {
+    font-size: 21px; font-weight: 700; color: #04212a;
+    background: linear-gradient(180deg, #7ceaf8, #3ee0f0);
+    border: none; border-radius: 999px; padding: 16px 46px; cursor: pointer;
+    box-shadow: 0 10px 34px rgba(62,224,240,0.38);
+  }
+  #startBtn:hover { filter: brightness(1.05); }
+  .spin {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(255,255,255,0.14); border-top-color: var(--cyan);
+    animation: rot .8s linear infinite;
+  }
+  @keyframes rot { to { transform: rotate(360deg); } }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  #errText { color: var(--red); font-size: 17px; max-width: 720px; line-height: 1.7; white-space: pre-line; }
+
+  #demoTag {
+    position: absolute; left: 26px; top: 70px; z-index: 9; display: none;
+    font-size: 13px; color: var(--amber); border: 1px solid rgba(255,180,84,0.4);
+    background: rgba(255,180,84,0.08); padding: 5px 12px; border-radius: 999px; letter-spacing: 1px;
+  }
+  #demoTag.on { display: block; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div id="topbar">
+  <div id="stageName">准备中…</div>
+  <div id="dots">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+  <div id="gestureChip">手势：<b>—</b></div>
+</div>
+<div id="demoTag">彩排模式 · 模拟手势</div>
+
+<!-- 幕一 -->
+<section class="scene" id="scSense">
+  <div class="card">
+    <div class="kicker">第一步</div>
+    <h1 class="title">它<span class="hl">看得见</span>你的手</h1>
+    <p class="sub">21 个手部关键点，逐帧识别。<br>模型与推理全部跑在这台电脑上，<b style="color:var(--ink)">断网也能用</b>。</p>
+    <dl class="spec">
+      <div><dt>关键点</dt><dd id="vPts">—</dd></div>
+      <div><dt>手性</dt><dd id="vHand">—</dd></div>
+      <div><dt>手指数</dt><dd id="vCount">—</dd></div>
+      <div><dt>帧率</dt><dd id="vFps">—</dd></div>
+    </dl>
+    <div class="tip">请把<b>五指张开</b>，正对镜头 —— 这就是「<b>会用</b>」。</div>
+  </div>
+</section>
+
+<!-- 幕二 -->
+<section class="scene" id="scCount">
+  <div class="countWrap">
+    <div class="ask">
+      <h2>如果这是课堂：<span>42 个学生的答案，怎么收上来？</span></h2>
+      <div class="voteNote">伸 <b>1–4 根手指</b>＝选 A–D，换数字算一票　·　<b>握拳</b>＝结束采样</div>
+    </div>
+    <div id="bars"></div>
+    <div id="countFoot">已采集 <b id="nVotes">0</b> 票 · 来自 <b id="nHands">1</b> 只手</div>
+  </div>
+  <div id="fingerLeds">
+    <div class="led" data-i="0">食</div><div class="led" data-i="1">中</div>
+    <div class="led" data-i="2">无名</div><div class="led" data-i="3">小</div>
+  </div>
+</section>
+
+<!-- 幕三 -->
+<section class="scene" id="scGap">
+  <div class="wrap">
+    <div class="gapHead">
+      <div class="big">比了</div>
+      <div class="big n" id="gapN">0</div>
+      <div class="big">次</div>
+      <div class="then">只有 <b>1</b> 个人</div>
+    </div>
+    <div class="checks">
+      <div class="check" id="ck1"><div class="x">✗</div><h3>谁比的？</h3><p>全是我一个人比的。我想让哪个高，哪个就高。</p></div>
+      <div class="check" id="ck2"><div class="x">✗</div><h3>比的是谁？</h3><p>镜头前只有我。换成你班上的 42 个学生，结果可能完全两样。</p></div>
+      <div class="check" id="ck3"><div class="x">✗</div><h3>怎么算的？</h3><p>什么算一票、从哪一秒算起，事先没说好，下次就做不出一样的结果。</p></div>
+    </div>
+    <div class="gapLine" id="gapLine">这些只是<span class="d">数字</span>，还不是<span class="e">证据</span> —— 差的就是这三问</div>
+  </div>
+</section>
+
+<!-- 幕四 -->
+<section class="scene" id="scAudit">
+  <div class="col colL">
+    <div class="colHead"><i></i>AI 写的一段话（一字未改）</div>
+    <div class="card" id="aiCard">
+      <div class="meta">本地模型 · 依据：上面这 <span id="paraN">0</span> 票 · 0.8 秒写完</div>
+      <p class="para" id="aiPara">
+        根据这次收集到的 <span class="flaw" data-f="1"><b id="fN">5</b> 票</span>，老师们用 AI 主要是在「<span id="topScene">备课找资料</span>」；
+        用了手势反馈以后，<span class="flaw" data-f="2">学生上课更积极了，参与度提升了 30%，差异显著</span>；
+        <span class="flaw" data-f="3">这说明我校教师的信息化教学水平已经达标，建议在全校推广</span>。
+      </p>
+      <div class="auditFoot">
+        <span class="lbl">能不能信？</span>
+        <span class="pill" data-p="1">① 几个人</span>
+        <span class="pill" data-p="2">② 有对比吗</span>
+        <span class="pill" data-p="3">③ 话说大了</span>
+        <span class="prog"><b id="progN">0</b> / 3 已打回</span>
+      </div>
+    </div>
+  </div>
+  <div class="col colR">
+    <div class="colHead warn"><i></i>老师把关 · 一条条打回</div>
+    <div class="noteIdle" id="noteIdle">伸<b style="color:var(--amber)">食指</b>指住上面带红线的句子，<b style="color:var(--amber)">停 1 秒</b>，就把这句打回。</div>
+    <div id="notes">
+      <div class="note" data-f="1"><b>打回 ①</b><p>一共 <span class="noteN">0</span> 票，还是同一个人比的。这只能算「我一个人的看法」。</p></div>
+      <div class="note" data-f="2"><b>打回 ②</b><p>「提升 30%」是怎么算出来的？没人测过「参与度」，也没有另一个班来对比。「显著」两个字，是它自己加的。</p></div>
+      <div class="note" data-f="3"><b>打回 ③</b><p>从「老师用 AI 出题」，推不到「水平达标」，更推不到「全校推广」。话说得越大，越经不起问。</p></div>
+    </div>
+  </div>
+
+  <div id="rewrite">
+    <div class="kicker">改写后</div>
+    <h2>同一段话，换一种说法：从「下结论」到「能验证」</h2>
+    <p class="q">
+      找两个差不多的班：一个用手势反馈上课，一个照常上。一个单元以后，
+      比一比成绩，也比一比课上<em>主动发言的人数</em>。这样得出的差别，
+      才敢说是这个办法带来的。
+    </p>
+    <div class="chips">
+      <span class="chip">两个班对比</span>
+      <span class="chip">前后各测一次</span>
+      <span class="chip">同样的题</span>
+      <span class="chip">过程记下来</span>
+    </div>
+  </div>
+</section>
+
+<!-- 幕五 -->
+<section class="scene" id="scReveal">
+  <div id="finalTitle">
+    <div class="main">从「<span class="a">会用</span>」到「<span class="b">善用</span>」</div>
+    <div class="rule"></div>
+    <div class="sub2">人工智能赋能教学改进与教育科研的实践进阶</div>
+    <div class="foot">2026.11.21</div>
+  </div>
+</section>
+
+<div id="hintBar">
+  <div id="hint"></div>
+  <div id="btns">
+    <div class="btn" id="nextBtn">下一步 ›</div>
+    <div class="btn" id="resetBtn">重来 ↺</div>
+  </div>
+</div>
+<div id="footNote">空格 / → ＝下一步　·　R ＝重来　·　F ＝全屏</div>
+
+<div class="overlay" id="startOverlay">
+  <h1>从「会用」到「善用」· 开场演示</h1>
+  <p>一只手，四个层次：<b style="color:var(--ink)">看得见 → 数得清 → 代表得了吗 → 说得准吗</b>。<br>
+     最后双手合拢，揭题。</p>
+  <button id="startBtn">允许摄像头并开始</button>
+  <p class="mini">需要摄像头；模型与推理全部本地化，断网可跑。<br>没有摄像头彩排：地址后加 <code>?demo=1</code></p>
+</div>
+
+<div class="overlay hidden" id="loadOverlay">
+  <div class="spin"></div>
+  <p>正在加载摄像头与手势识别模型…</p>
+</div>
+
+<div class="overlay hidden" id="errOverlay">
+  <h1>启动失败</h1>
+  <p id="errText"></p>
+  <button class="btn" id="retryBtn" style="font-size:18px;padding:12px 28px;">重试</button>
+</div>
+
+<script type="module">
+import { FilesetResolver, HandLandmarker } from './lib/vision_bundle.js';
+/* =========================================================================
+ * 从「会用」到「善用」—— 开场隔空手势演示
+ * 报告：盐城市直学校新秀教师培养对象 · 2026.11.21
+ *
+ * 四幕一条线：同一只手，被「用」出四个层次
+ *   ① SENSE  它看得见        五指张开 → 骨骼 + 置信度        （会用：调起一个现成能力）
+ *   ② COUNT  它数得清        1–4 指投票 → 柱状图，握拳结束    （用对：接上真实教学动作）
+ *   ③ GAP    这些数字算数吗  比了几次、只有 1 个人 → 三问      （数字 ≠ 证据）
+ *   ④ AUDIT  它的话能信吗    食指悬停打回 AI 结论 → 改写      （善用：让结论可被检验）
+ *   ⑤ REVEAL 双手合拢揭题
+ *
+ * 兜底：右下角「下一步 / 重来」、空格/→、R；?demo=1 无摄像头彩排；?shot= 截静态画面。
+ * ========================================================================= */
+
+/* ---------------- 可改配置 ---------------- */
+const CONFIG = {
+  MODEL_URL: './model/hand_landmarker.task',
+  WASM_URL: './lib/wasm',
+
+  STABLE_MS: 280,        // 手指数要稳定多久才记一票
+  FIST_MS: 1000,         // 握拳要稳定多久才结束采样（比换手势的间隙长，避免误结束）
+  COOLDOWN_MS: 900,      // 进入新幕后屏蔽手势的毫秒数
+  DWELL_MS: 1000,        // 食指悬停多久＝打回
+  MERGE_RATIO: 0.17,     // 两掌心距 < 该比例·屏宽 ＝ 双手合拢
+  START_OPEN_MS: 260,    // 张开手稳定多久＝开始
+
+  OPTIONS: [
+    { k: 'A', t: '备课', d: '找资料、找素材、写教案', short: '备课找资料' },
+    { k: 'B', t: '出题', d: '组卷、做课件、出变式',   short: '出题组卷' },
+    { k: 'C', t: '批改', d: '作业、作文、写评语',     short: '批改作业' },
+    { k: 'D', t: '分析', d: '学情、成绩、课堂数据',   short: '学情分析' },
+  ],
+};
+
+/* ---------------- 运行模式（放最前，供各幕判断） ---------------- */
+const params = new URLSearchParams(location.search);
+const DEMO = params.get('demo') === '1';      // 无摄像头彩排
+const SHOT = params.get('shot');              // 静态截图：?shot=SENSE|COUNT|GAP|AUDIT|REVEAL
+const FAKE = params.get('fake') === '1';      // 截图/调样式用：画一只假手，不驱动流程
+
+/* ---------------- 手势定义 ---------------- */
+const WRIST = 0;
+const FINGERS = [[5, 6, 8], [9, 10, 12], [13, 14, 16], [17, 18, 20]];   // 食指/中指/无名指/小指
+const CONNECTIONS = [
+  [0,1],[1,2],[2,3],[3,4],
+  [0,5],[5,6],[6,7],[7,8],
+  [5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],
+  [13,17],[17,18],[18,19],[19,20],
+  [0,17],
+];
+
+/* ---------------- DOM ---------------- */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const video = document.createElement('video');
+video.setAttribute('playsinline', '');
+video.muted = true;
+
+const $ = id => document.getElementById(id);
+const $stageName = $('stageName'), $chip = $('gestureChip'), $hint = $('hint');
+const $dots = [...document.querySelectorAll('.dot')];
+const $hintBar = document.getElementById('hintBar');
+const $topbar = document.getElementById('topbar');
+const $footNote = document.getElementById('footNote');
+const $scenes = {
+  SENSE: $('scSense'), COUNT: $('scCount'), GAP: $('scGap'),
+  AUDIT: $('scAudit'), REVEAL: $('scReveal'),
+};
+
+/* ---------------- 状态 ---------------- */
+const S = {
+  stage: null,
+  enteredAt: 0,
+  // 手势
+  handCount: 0,
+  handLabel: '—',
+  fingers: 0,           // 0–4
+  indexTip: null,       // 屏幕坐标
+  palms: [],            // 两手掌心屏幕坐标
+  // 采样
+  votes: [0, 0, 0, 0],
+  lastVoted: null,
+  entryLock: true,      // 从上一幕举着的「张开手」不算票，等它落下去再举
+  changeSince: 0,
+  stableSince: 0,
+  fistSince: 0,
+  armed: { open: true, fist: true },
+  // 复核
+  hover: null,          // { el, ms }
+  cleared: new Set(),
+  // 揭题
+  merge: null,          // { start, from }
+  frozen: false,        // 自检用：冻结摄像头手势，改由脚本驱动
+  // 其它
+  fps: 0,
+};
+
+/* ---------------- 工具 ---------------- */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+let VW = 0, VH = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  VW = window.innerWidth; VH = window.innerHeight;
+  cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
+  cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (S.stage === 'AUDIT') cacheRects();
+  if (S.stage === 'COUNT') placeLeds();
+}
+window.addEventListener('resize', resize);
+
+/* 摄像头画面在屏幕上的位置：不同幕大小不同 */
+function videoView() {
+  if (S.stage === 'SENSE') return { x: 0, y: 0, w: VW, h: VH, alpha: 1 };
+  if (S.stage === 'COUNT') {
+    const w = Math.min(440, VW * 0.30), h = w * 9 / 16;
+    return { x: VW - w - 28, y: VH - h - 128, w, h, alpha: 1 };
+  }
+  if (S.stage === 'AUDIT') {                       // 只留极淡的底影，让光标干净
+    const w = VW, h = VH;
+    return { x: 0, y: 0, w, h, alpha: 0.07 };
+  }
+  return { x: 0, y: 0, w: 0, h: 0, alpha: 0 };
+}
+
+/* 视频按 cover 填满目标区域（不拉伸画面），关键点用同一套变换 */
+function cover(view) {
+  const vw = video.videoWidth || 16, vh = video.videoHeight || 9;
+  const s = Math.max(view.w / vw, view.h / vh);
+  const dw = vw * s, dh = vh * s;
+  return { dx: view.x + (view.w - dw) / 2, dy: view.y + (view.h - dh) / 2, dw, dh };
+}
+/* 关键点 → 屏幕坐标（镜像，与 cover 一致） */
+function toScreen(p, view) {
+  const c = cover(view);
+  return { x: c.dx + (1 - p.x) * c.dw, y: c.dy + p.y * c.dh };
+}
+
+/* ---------------- 手势读数 ---------------- */
+function fingerExtended(lm, tip, pip) {
+  return dist(lm[tip], lm[WRIST]) > dist(lm[pip], lm[WRIST]) * 1.08;
+}
+function thumbExtended(lm) {   // 只用于显示“五指”，不参与投票计数
+  return dist(lm[4], lm[17]) > dist(lm[2], lm[17]) * 1.05;
+}
+function readHands(hands) {
+  const out = { count: 0, fingers: 0, total: 0, label: '—', palms: [], tips: [] };
+  out.count = hands.length;
+  if (!hands.length) return out;
+  let extAny = null;
+  for (const lm of hands) {
+    const ext = FINGERS.map(f => fingerExtended(lm, f[2], f[1]));
+    if (!extAny) extAny = ext;
+    let x = 0, y = 0;
+    for (const i of [0, 5, 9, 13, 17]) { x += lm[i].x / 5; y += lm[i].y / 5; }
+    out.palms.push({ x, y });                     // 归一化（未镜像）
+    out.tips.push(lm[8]);
+  }
+  out.fingers = extAny.filter(Boolean).length;
+  out.total = out.fingers + (thumbExtended(hands[0]) ? 1 : 0);
+  out.label = out.total === 5 ? '五指张开'
+            : out.fingers === 0 ? '握拳'
+            : out.fingers === 1 && extAny[0] ? '食指'
+            : out.fingers + ' 指';
+  return out;
+}
+
+/* ---------------- 舞台机 ---------------- */
+const HINTS = {
+  SENSE: '把<span class="g">五指张开</span>，正对镜头 —— 让它先「看见」你',
+  COUNT: '伸 <span class="g">1–4 根手指</span>＝选 A–D，换一个数字算一票；<span class="g">握拳</span>＝结束采样',
+  GAP: '数字不等于证据 —— 讲完再<span class="g">握拳</span>（或按空格）继续',
+  AUDIT: '伸<span class="g">食指</span>指住红线的句子，<span class="g">停 1 秒</span>＝打回；三条打完，<span class="g">双手合拢</span>揭题',
+  REVEAL: '',
+};
+const NAMES = {
+  SENSE: '第一步 · 它看得见',
+  COUNT: '第二步 · 它数得清',
+  GAP: '第三步 · 这些数字算数吗',
+  AUDIT: '第四步 · 它的话能信吗',
+  REVEAL: '',
+};
+const ORDER = ['SENSE', 'COUNT', 'GAP', 'AUDIT', 'REVEAL'];
+
+let stageTimers = [];
+function later(fn, ms) { const t = setTimeout(fn, ms); stageTimers.push(t); return t; }
+function clearTimers() { stageTimers.forEach(clearTimeout); stageTimers = []; }
+
+function setStage(key) {
+  clearTimers();
+  S.stage = key;
+  S.enteredAt = performance.now();
+  // SENSE 的触发手势就是「张开手」，进入 SENSE 时直接上膛；其余幕都要先松开上一手势
+  S.armed = { open: key === 'SENSE', fist: false };
+  S.stableSince = 0; S.fistSince = 0; S.lastVoted = null; S.changeSince = 0;
+  S.entryLock = true;
+  S.hover = null;
+
+  for (const k in $scenes) $scenes[k].classList.toggle('on', k === key);
+  $stageName.textContent = NAMES[key] || '揭题';
+  $hint.innerHTML = HINTS[key] || '';
+  $chip.innerHTML = '手势：<b>' + (GESTURE_LABEL[key] || '—') + '</b>';
+  $dots.forEach((d, i) => {
+    d.className = 'dot' + (i < ORDER.indexOf(key) ? ' done' : i === ORDER.indexOf(key) ? ' now' : '');
+  });
+
+  if (key === 'COUNT') {
+    if (!SHOT) S.votes = [0, 0, 0, 0];
+    renderBars();
+    placeLeds();
+  }
+  if (key === 'GAP') enterGap();
+  if (key === 'AUDIT') enterAudit();
+  if (key === 'REVEAL') {
+    $hintBar.style.display = 'none';
+    $topbar.style.opacity = '0';
+    $footNote.style.opacity = '0';
+    enterReveal();
+  } else {
+    $hintBar.style.display = '';
+    $topbar.style.opacity = '';
+    $footNote.style.opacity = '';
+  }
+  if (key === 'SENSE') {
+    $('vPts').textContent = '—'; $('vHand').textContent = '—';
+    $('vCount').textContent = '—'; $('vFps').textContent = '—';
+  }
+}
+
+const GESTURE_LABEL = {
+  SENSE: '五指张开', COUNT: '1–4 指 / 握拳', GAP: '—', AUDIT: '食指指向 / 双手合拢', REVEAL: '—',
+};
+
+function advance() {
+  const i = ORDER.indexOf(S.stage);
+  if (i >= 0 && i < ORDER.length - 1) setStage(ORDER[i + 1]);
+}
+function reset() { setStage('SENSE'); }
+
+/* 指序灯贴在小窗上方 */
+function placeLeds() {
+  const el = document.getElementById('fingerLeds');
+  if (!el) return;
+  const v = videoView();
+  el.style.bottom = Math.max(120, VH - v.y + 16) + 'px';
+  el.style.right = '28px';
+}
+
+/* ---------------- 幕二：柱状图 ---------------- */
+function buildBars() {
+  const box = $('bars');
+  box.innerHTML = CONFIG.OPTIONS.map((o, i) => `
+    <div class="bar" id="bar${i}">
+      <div class="key">${o.k}</div>
+      <div class="lab">${o.t}<small>${o.d}</small></div>
+      <div class="track"><div class="fill" id="fill${i}"></div></div>
+      <div class="cnt"><b id="cnt${i}">0</b><small id="pct${i}">0%</small></div>
+    </div>`).join('');
+}
+buildBars();
+
+function renderBars() {
+  const n = S.votes.reduce((a, b) => a + b, 0);
+  const max = Math.max(1, ...S.votes);
+  CONFIG.OPTIONS.forEach((o, i) => {
+    const v = S.votes[i];
+    $('cnt' + i).textContent = v;
+    $('pct' + i).textContent = n ? Math.round(v / n * 100) + '%' : '0%';
+    $('fill' + i).style.width = (v / max * 100) + '%';
+  });
+  $('nVotes').textContent = n;
+  $('paraN').textContent = n;
+  $('fN').textContent = n;
+  document.querySelectorAll('.noteN').forEach(e => e.textContent = n);
+}
+
+function vote(idx) {
+  S.votes[idx]++;
+  renderBars();
+  const bar = $('bar' + idx);
+  bar.classList.add('hit');
+  setTimeout(() => bar.classList.remove('hit'), 420);
+}
+
+/* ---------------- 幕三：三个问题 ---------------- */
+function enterGap() {
+  $('gapN').textContent = S.votes.reduce((a, b) => a + b, 0);
+  ['ck1', 'ck2', 'ck3'].forEach(id => $(id).classList.remove('on'));
+  $('gapLine').classList.remove('on');
+  later(() => $('ck1').classList.add('on'), 300);
+  later(() => $('ck2').classList.add('on'), 1100);
+  later(() => $('ck3').classList.add('on'), 1900);
+  later(() => $('gapLine').classList.add('on'), 2700);
+}
+
+/* ---------------- 幕四：复核 ---------------- */
+let rectCache = [];
+function cacheRects() {
+  rectCache = [...document.querySelectorAll('.flaw')].map(el => {
+    const r = el.getBoundingClientRect();
+    return { el, f: el.dataset.f, x: r.left, y: r.top, w: r.width, h: r.height };
+  });
+}
+function enterAudit() {
+  // 让「AI 写的一段话」跟刚才的投票结果对上（票数最高的一项）
+  const n = S.votes.reduce((a, b) => a + b, 0);
+  const top = n ? S.votes.indexOf(Math.max(...S.votes)) : 0;
+  const el = $('topScene');
+  if (el) el.textContent = CONFIG.OPTIONS[top].short;
+  S.cleared.clear();
+  S.hover = null;
+  document.querySelectorAll('.flaw').forEach(e => e.classList.remove('done', 'lit'));
+  document.querySelectorAll('.note').forEach(e => e.classList.remove('on'));
+  document.querySelectorAll('.pill').forEach(e => e.classList.remove('ok'));
+  $('progN').textContent = '0';
+  $scenes.AUDIT.classList.remove('done');
+  $('noteIdle').classList.remove('hide');
+  $('rewrite').classList.remove('on');
+  $('aiCard').classList.remove('dim');
+  requestAnimationFrame(cacheRects);
+}
+function resolveFlaw(f) {
+  if (S.cleared.has(f)) return;
+  S.cleared.add(f);
+  document.querySelectorAll(`.flaw[data-f="${f}"]`).forEach(e => e.classList.add('done'));
+  document.querySelectorAll(`.note[data-f="${f}"]`).forEach(e => e.classList.add('on'));
+  $('noteIdle').classList.add('hide');
+  S.hover = null;
+  const pill = document.querySelector(`.pill[data-p="${f}"]`);
+  if (pill) pill.classList.add('ok');
+  $('progN').textContent = S.cleared.size;
+  if (S.cleared.size === 3) {
+    $scenes.AUDIT.classList.add('done');
+    $('noteIdle').classList.add('hide');
+    later(() => {
+      $('aiCard').classList.add('dim');
+      $('rewrite').classList.add('on');
+    }, 700);
+  }
+}
+
+/* ---------------- 幕五：揭题 ---------------- */
+function enterReveal() {
+  S.merge = { start: performance.now(), from: { l: { x: VW * 0.26, y: VH * 0.5 }, r: { x: VW * 0.74, y: VH * 0.5 } } };
+  later(() => $('finalTitle').classList.add('on'), 1150);
+}
+
+/* ---------------- 每帧手势处理 ---------------- */
+function onFrameHands(g) {
+  const now = performance.now();
+  const cooldown = (now - S.enteredAt) < CONFIG.COOLDOWN_MS;
+
+  S.fingers = g.fingers;
+  S.handCount = g.count;
+  S.handLabel = g.label;
+
+  const view = videoView();
+  S.indexTip = g.tips.length ? toScreen(g.tips[0], S.stage === 'AUDIT' ? { x: 0, y: 0, w: VW, h: VH } : view) : null;
+  S.palms = g.palms.map(p => toScreen(p, S.stage === 'REVEAL' ? { x: 0, y: 0, w: VW, h: VH } : view));
+
+  // 武装：手势松开后才允许下一次触发
+  if (g.fingers !== 4) { S.armed.open = true; S.entryLock = false; }
+  if (g.fingers !== 0) S.armed.fist = true;
+
+  switch (S.stage) {
+    case 'SENSE': {
+      if (g.fingers === 4 && !S.stableSince) S.stableSince = now;
+      if (g.fingers !== 4) S.stableSince = 0;
+      if (!cooldown && S.armed.open && S.stableSince && now - S.stableSince > CONFIG.START_OPEN_MS) {
+        S.armed.open = false; S.stableSince = 0; advance();
+      }
+      break;
+    }
+    case 'COUNT': {
+      // 握拳 0.64s ＝ 结束
+      if (g.fingers === 0 && g.count > 0) { if (!S.fistSince) S.fistSince = now; }
+      else S.fistSince = 0;
+      if (!cooldown && S.armed.fist && S.fistSince && now - S.fistSince > CONFIG.FIST_MS) {
+        S.armed.fist = false; S.fistSince = 0; advance(); break;
+      }
+      // 想再投同一个选项：必须先换成别的手势并稳住 250ms（滤掉识别抖动）
+      if (S.lastVoted !== null && g.fingers !== S.lastVoted) {
+        if (!S.changeSince) S.changeSince = now;
+        if (now - S.changeSince > 250) { S.lastVoted = null; S.changeSince = 0; }
+      } else if (g.fingers === S.lastVoted) {
+        S.changeSince = 0;
+      }
+      // 1–4 指稳定 280ms ＝ 一票
+      if (g.fingers >= 1 && g.fingers <= 4) {
+        if (!S.stableSince) S.stableSince = now;
+        if (!cooldown && !S.entryLock && S.lastVoted === null && now - S.stableSince > CONFIG.STABLE_MS) {
+          S.lastVoted = g.fingers;
+          vote(g.fingers - 1);
+        }
+      } else {
+        S.stableSince = 0;
+      }
+      break;
+    }
+    case 'GAP': {
+      if (g.fingers === 0 && g.count > 0) { if (!S.fistSince) S.fistSince = now; } else S.fistSince = 0;
+      if (!cooldown && S.armed.fist && S.fistSince && now - S.fistSince > 600) {
+        S.armed.fist = false; S.fistSince = 0; advance();
+      }
+      break;
+    }
+    case 'AUDIT': {
+      updateDwell(now);
+      // 双手合拢 ＝ 揭题
+      if (S.cleared.size === 3 && S.palms.length >= 2) {
+        const d = dist(S.palms[0], S.palms[1]);
+        if (d < CONFIG.MERGE_RATIO * VW && !cooldown) advance();
+      }
+      break;
+    }
+    case 'REVEAL': break;
+  }
+}
+
+function updateDwell(now) {
+  const p = S.indexTip;
+  if (!p || S.cleared.size === 3) { S.hover = null; return; }
+  let hit = null;
+  for (const r of rectCache) {
+    if (S.cleared.has(r.f)) continue;
+    if (p.x > r.x - 16 && p.x < r.x + r.w + 16 && p.y > r.y - 14 && p.y < r.y + r.h + 14) { hit = r; break; }
+  }
+  if (!hit) { S.hover = null; return; }
+  if (!S.hover || S.hover.f !== hit.f) S.hover = { f: hit.f, ms: 0 };
+  S.hover.ms += 16.7;
+  if (S.hover.ms >= CONFIG.DWELL_MS) resolveFlaw(S.hover.f);
+}
+
+/* ---------------- 渲染 ---------------- */
+function drawVideo(view) {
+  if (!view.w || !video.videoWidth) return;
+  ctx.save();
+  ctx.beginPath();
+  if (view.w < VW * 0.9) {
+    const r = 16, { x, y, w, h } = view;
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  } else {
+    ctx.rect(0, 0, VW, VH);
+  }
+  ctx.clip();
+  ctx.globalAlpha = view.alpha;
+  const c = cover(view);
+  ctx.translate(c.dx + c.dw, c.dy);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, 0, 0, c.dw, c.dh);
+  ctx.restore();
+
+  if (view.w < VW * 0.9) {          // 小窗描边 + 角标
+    ctx.save();
+    ctx.strokeStyle = 'rgba(62,224,240,0.5)'; ctx.lineWidth = 2;
+    ctx.strokeRect(view.x, view.y, view.w, view.h);
+    ctx.fillStyle = 'rgba(62,224,240,0.9)';
+    ctx.font = '600 12px "PingFang SC",sans-serif';
+    ctx.fillText('LIVE · 手势输入', view.x + 10, view.y - 10);
+    ctx.restore();
+  }
+}
+
+function drawSkeleton(lm, view, color = 'rgba(62,224,240,0.95)', lw = 2.4) {
+  const pts = lm.map(p => toScreen(p, view));
+  ctx.save();
+  ctx.lineWidth = lw; ctx.strokeStyle = color; ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const [a, b] of CONNECTIONS) { ctx.moveTo(pts[a].x, pts[a].y); ctx.lineTo(pts[b].x, pts[b].y); }
+  ctx.stroke();
+  for (let i = 0; i < pts.length; i++) {
+    ctx.fillStyle = i === 8 ? '#fff' : 'rgba(234,241,248,0.85)';
+    ctx.beginPath(); ctx.arc(pts[i].x, pts[i].y, i === 8 ? 6 : 3.4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPointer() {
+  const p = S.indexTip;
+  if (!p) return;
+  const prog = S.hover ? clamp(S.hover.ms / CONFIG.DWELL_MS, 0, 1) : 0;
+  ctx.save();
+  // 外环
+  ctx.strokeStyle = 'rgba(62,224,240,0.35)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(p.x, p.y, 30, 0, Math.PI * 2); ctx.stroke();
+  // 进度环
+  if (prog > 0) {
+    ctx.strokeStyle = '#ffb454'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 30, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2); ctx.stroke();
+  }
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(62,224,240,0.9)';
+  ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+}
+
+function drawWordCircle(x, y, r, color, text, alpha) {
+  if (r <= 0.5 || alpha <= 0.01) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.shadowColor = color; ctx.shadowBlur = 40;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#04131a';
+  ctx.font = `800 ${Math.round(r * 0.52)}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + 2);
+  ctx.restore();
+}
+
+function renderMerge() {
+  const m = S.merge;
+  if (!m) return;
+  const t = clamp((performance.now() - m.start) / 1100, 0, 1);
+  const e = 1 - Math.pow(1 - t, 3);
+  const cx = VW / 2, cy = VH * 0.5;
+  const r0 = Math.min(VW, VH) * 0.19;
+  const lx = lerp(m.from.l.x, cx, e), ly = lerp(m.from.l.y, cy, e);
+  const rx = lerp(m.from.r.x, cx, e), ry = lerp(m.from.r.y, cy, e);
+  const r = r0 * (1 - e * 0.82);
+  const a = t > 0.86 ? (1 - t) / 0.14 : 1;
+  drawWordCircle(lx, ly, r, '#ffb454', '会用', a);
+  drawWordCircle(rx, ry, r, '#3ee0f0', '善用', a);
+  if (t > 0.9) {   // 合并后的光晕
+    const k = (t - 0.9) / 0.1;
+    ctx.save();
+    ctx.globalAlpha = 0.5 * k;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(VW, VH) * 0.42);
+    g.addColorStop(0, 'rgba(160,230,255,0.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    ctx.restore();
+  }
+}
+
+
+/* 截图/调样式用的假手（右手五指张开，归一化坐标） */
+function fakeHand() {
+  const P = [
+    [0.50,0.86],[0.60,0.80],[0.68,0.74],[0.75,0.68],[0.80,0.62],
+    [0.56,0.66],[0.55,0.55],[0.545,0.48],[0.54,0.42],
+    [0.50,0.64],[0.50,0.52],[0.50,0.44],[0.50,0.38],
+    [0.44,0.66],[0.44,0.54],[0.44,0.47],[0.44,0.41],
+    [0.38,0.70],[0.37,0.60],[0.365,0.54],[0.36,0.49],
+  ];
+  return P.map(([x, y]) => ({ x, y, z: 0 }));
+}
+
+let hudAt = 0, detFps = 0, detCount = 0, detSince = 0;
+function render(result) {
+  const now = performance.now();
+  ctx.clearRect(0, 0, VW, VH);
+  const view = videoView();
+  let hands = (result && result.landmarks) ? result.landmarks : [];
+  if (FAKE && !hands.length) hands = [fakeHand()];
+  const g = readHands(hands);
+
+  // 背景
+  ctx.fillStyle = S.stage === 'SENSE' ? '#05080d' : '#05080d';
+  ctx.fillRect(0, 0, VW, VH);
+
+  drawVideo(view);
+  if (S.stage === 'SENSE') {
+    // 压暗边缘，突出手
+    const grd = ctx.createRadialGradient(VW * 0.62, VH * 0.5, 80, VW * 0.62, VH * 0.5, VW * 0.62);
+    grd.addColorStop(0, 'rgba(5,8,13,0)'); grd.addColorStop(1, 'rgba(5,8,13,0.82)');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, VW, VH);
+    ctx.fillStyle = 'rgba(5,8,13,0.42)'; ctx.fillRect(0, 0, VW, VH);
+    const left = ctx.createLinearGradient(0, 0, VW * 0.55, 0);
+    left.addColorStop(0, 'rgba(5,8,13,0.96)'); left.addColorStop(1, 'rgba(5,8,13,0)');
+    ctx.fillStyle = left; ctx.fillRect(0, 0, VW * 0.55, VH);
+  }
+
+  // 骨骼
+  if (S.stage !== 'REVEAL' && S.stage !== 'AUDIT') {
+    for (const lm of hands) drawSkeleton(lm, view);
+  }
+
+  if (S.stage !== 'REVEAL' && !FAKE && !S.frozen) onFrameHands(g);
+
+  if (S.stage === 'AUDIT') drawPointer();
+  if (S.stage === 'REVEAL') renderMerge();
+
+  // 幕一 HUD（每 200ms 刷新一次，避免逐帧写 DOM）
+  if (S.stage === 'SENSE' && now - hudAt > 200) {
+    hudAt = now;
+    $('vPts').innerHTML = g.count ? '21 <small>点</small>' : '—';
+    $('vPts').className = g.count ? 'ok' : '';
+    const sc = (result && result.handedness && result.handedness[0] && result.handedness[0][0])
+      ? result.handedness[0][0] : null;
+    $('vHand').textContent = FAKE ? '右 手'
+      : (sc ? (sc.categoryName === 'Left' ? '左' : '右') + ' 手' : '—');
+    $('vCount').innerHTML = g.count ? String(g.total) + ' <small>根</small>' : '—';
+    $('vCount').className = g.count ? 'ok' : '';
+    $('vFps').innerHTML = (detFps || FAKE) ? (detFps || 30) + ' <small>fps</small>' : '—';
+  }
+  if (S.stage === 'COUNT') {
+    [...document.querySelectorAll('.led')].forEach((el, i) => {
+      const on = i < g.fingers;
+      el.classList.toggle('on', on);
+    });
+  }
+  $chip.innerHTML = '手势：<b>' + (g.count ? g.label : (GESTURE_LABEL[S.stage] || '—')) + '</b>';
+}
+
+/* ---------------- 主循环 ---------------- */
+let landmarker = null;
+let lastVideoTime = -1;
+let lastResult = null;
+function loop() {
+  if (video.readyState >= 2 && landmarker) {
+    if (video.currentTime !== lastVideoTime) {          // 有新画面才跑推理，其余帧只重绘（动画仍 60fps）
+      lastVideoTime = video.currentTime;
+      try { lastResult = landmarker.detectForVideo(video, performance.now()) || lastResult; } catch (e) { /* 单帧错误忽略 */ }
+      const t = performance.now();
+      if (!detSince) detSince = t;
+      detCount++;
+      if (t - detSince > 500) { detFps = Math.round(detCount * 1000 / (t - detSince)); detCount = 0; detSince = t; }
+    }
+    render(lastResult);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------------- 初始化 ---------------- */
+async function initCamera() {
+  const stream = await navigator.mediaDevices.getUserMedia({
+    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false,
+  });
+  video.srcObject = stream;
+  await video.play();
+  await new Promise(r => { if (video.videoWidth) r(); else video.onloadedmetadata = r; });
+}
+async function initModel() {
+  const vision = await FilesetResolver.forVisionTasks(CONFIG.WASM_URL);
+  const opts = delegate => ({
+    baseOptions: { modelAssetPath: CONFIG.MODEL_URL, delegate },
+    runningMode: 'VIDEO',
+    numHands: 2,
+    minHandDetectionConfidence: 0.5,
+    minHandPresenceConfidence: 0.5,
+    minTrackingConfidence: 0.5,
+  });
+  try {
+    landmarker = await HandLandmarker.createFromOptions(vision, opts('GPU'));
+  } catch (e) {
+    console.warn('GPU 不可用，回退 CPU：', e);
+    landmarker = await HandLandmarker.createFromOptions(vision, opts('CPU'));
+  }
+}
+function showErr(msg) {
+  $('loadOverlay').classList.add('hidden');
+  $('errText').textContent = msg;
+  $('errOverlay').classList.remove('hidden');
+}
+async function start() {
+  $('startOverlay').classList.add('hidden');
+  $('loadOverlay').classList.remove('hidden');
+  resize();
+  try {
+    await initCamera();
+    await initModel();
+    $('loadOverlay').classList.add('hidden');
+    setStage('SENSE');
+    loop();
+  } catch (e) {
+    console.error(e);
+    showErr('请检查：① 摄像头是否被允许；② 是否用 http:// 打开（不要直接双击 HTML 文件）。\n' + (e && e.message ? e.message : e));
+  }
+}
+
+/* ---------------- 键盘 / 按钮 ---------------- */
+$('nextBtn').addEventListener('click', advance);
+$('resetBtn').addEventListener('click', reset);
+$('startBtn').addEventListener('click', start);
+$('retryBtn').addEventListener('click', () => location.reload());
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); advance(); }
+  else if (e.code === 'KeyR') reset();
+  else if (e.code === 'KeyF') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+});
+
+/* 自检 / 自动化用的只读句柄（页面本身不依赖它） */
+window.__gestureOpen = { S, setStage, resolveFlaw, cacheRects, updateDwell, advance, onFrameHands, renderBars };
+
+/* ---------------- 彩排模式 / 静态截图 ---------------- */
+/* ---------------- 自检：?selftest=1 ----------------
+   逐条验证手势链条（会被 tools/verify.sh 调用，正常讲解用不到） */
+if (params.get('selftest') === '1') {
+  $('startOverlay').classList.add('hidden');
+  resize();
+  S.frozen = true;
+  (async () => {
+    const out = [];
+    const okk = (name, cond) => out.push((cond ? '✓ ' : '✗ ') + name);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const hand = n => ({ count: 1, fingers: n, total: n, label: n + ' 指', palms: [{ x: .5, y: .6 }], tips: [{ x: .5, y: .4 }] });
+    const run = async (h, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { onFrameHands(h); await sleep(16); } };
+
+    setStage('SENSE');
+    await sleep(950);                       // 跳过进幕冷却（防上个动作连触）
+    await run(hand(4), 900);
+    okk('张开手 → 第二幕', S.stage === 'COUNT');
+    await run(hand(4), 1200);
+    okk('进场时举着的手不计票', S.votes.every(v => v === 0));
+    await run(hand(3), 900);
+    okk('举 3 指计一票', S.votes[2] === 1);
+    await run(hand(3), 800);
+    okk('一直举着不重复计票', S.votes[2] === 1);
+    await run(hand(0), 120); await run(hand(3), 600);
+    okk('识别抖动不重复计票', S.votes[2] === 1);
+    await run(hand(0), 400); await run(hand(3), 600);
+    okk('换过手势后可再投同一项', S.votes[2] === 2);
+    await run(hand(0), 1300);
+    okk('握拳 1 秒 → 第三幕', S.stage === 'GAP');
+
+    setStage('AUDIT'); cacheRects();
+    const rect = document.querySelector('.flaw[data-f="2"]').getBoundingClientRect();
+    S.indexTip = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+    for (let i = 0; i < 70; i++) updateDwell(performance.now());
+    okk('食指悬停 1 秒 → 打回', S.cleared.has('2'));
+
+    resolveFlaw('1'); resolveFlaw('3');
+    await sleep(1000);
+    const palms = { count: 2, fingers: 4, total: 5, label: '', palms: [{ x: .48, y: .5 }, { x: .5, y: .5 }], tips: [{ x: .4, y: .4 }, { x: .6, y: .4 }] };
+    await run(palms, 700);
+    okk('双手合拢 → 揭题', S.stage === 'REVEAL');
+    await sleep(1300);
+    okk('揭题页出现', $('finalTitle').classList.contains('on'));
+
+    const fails = out.filter(t => t.startsWith('✗'));
+    document.title = fails.length ? 'SELFTEST FAIL' : 'SELFTEST OK';
+    const box = document.createElement('pre');
+    box.id = 'selftest';
+    box.textContent = (fails.length ? 'SELFTEST FAIL' : 'SELFTEST OK') + '\n' + out.join('\n');
+    box.style.cssText = 'position:fixed;inset:0;z-index:99;margin:0;padding:24px;background:#05080d;color:#7ef7c0;font:15px/1.7 ui-monospace,monospace;white-space:pre';
+    document.body.appendChild(box);
+  })();
+}
+
+function demoVotes(list) { list.forEach((v, i) => setTimeout(() => vote(v - 1), 500 + i * 620)); }
+
+if (DEMO) {
+  document.getElementById('demoTag').classList.add('on');
+  $('startOverlay').classList.add('hidden');
+  resize();
+  setTimeout(() => setStage('SENSE'), 0);
+  setTimeout(() => setStage('COUNT'), 2600);
+  setTimeout(() => demoVotes([1, 3, 2, 1, 4, 3, 2, 2]), 3000);
+  setTimeout(() => setStage('GAP'), 8600);
+  setTimeout(() => setStage('AUDIT'), 14500);
+  setTimeout(() => resolveFlaw('1'), 16000);
+  setTimeout(() => resolveFlaw('2'), 17700);
+  setTimeout(() => resolveFlaw('3'), 19400);
+  setTimeout(() => setStage('REVEAL'), 21800);
+  // 彩排模式下渲染循环照跑（无视频、无骨骼），保证动画与 HUD 正常
+  setInterval(() => { if (!landmarker) render(null); }, 33);
+}
+
+if (SHOT) {
+  $('startOverlay').classList.add('hidden');
+  resize();
+  const st = SHOT.toUpperCase();
+  if (st === 'COUNT' || st === 'GAP' || st === 'AUDIT') {
+    S.votes = [2, 5, 1, 2];
+    buildBars();
+    renderBars();
+  }
+  setStage(st);
+  if (st === 'GAP') { ['ck1', 'ck2', 'ck3'].forEach(id => $(id).classList.add('on')); $('gapLine').classList.add('on'); }
+  if (st === 'AUDIT') {
+    const r = Number(params.get('r') ?? 3);
+    setTimeout(() => { for (let i = 1; i <= r; i++) resolveFlaw(String(i)); }, 500);
+  }
+  requestAnimationFrame(function tick() { if (!landmarker) render(null); requestAnimationFrame(tick); });
+}
+</script>
+</body>
+</html>

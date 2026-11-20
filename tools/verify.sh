@@ -119,6 +119,7 @@ else
   PAGES=(
     "首页:/"
     "点名:/dianming/index.html"
+    "开场演示:/gesture/gesture-open/index.html?demo=1"
     "空中画函数:/gesture/gesture-demo/index.html"
     "课堂反馈:/gesture/gesture-edu/index.html"
     "手势数独:/gesture/gesture-shudu/shudu.html"
@@ -170,6 +171,20 @@ if [[ -n "$CHROME" && -x "$CHROME" ]]; then
     ok "交互链路自测通过（抓取→过桥→变号→合并→同除→解出）"
   else
     bad "交互链路自测未通过（打开 ?autotest=1 查看明细）"
+  fi
+else
+  printf '  \033[33m·\033[0m 未找到 chrome-headless-shell，跳过\n'
+fi
+
+# ---------- 5d. 开场演示：手势链自检 ----------
+step "5d / 5  开场演示：手势链自检"
+if [[ -n "$CHROME" && -x "$CHROME" ]]; then
+  OS="$("$CHROME" --headless --disable-gpu --no-sandbox --virtual-time-budget=20000 \
+        --dump-dom "$BASE/gesture/gesture-open/index.html?selftest=1" 2>/dev/null || true)"
+  if [[ "$OS" == *"SELFTEST OK"* ]]; then
+    ok "手势链自检通过（张开→计票→打回→合拢揭题）"
+  else
+    bad "手势链自检未通过（打开 ?selftest=1 查看明细）"
   fi
 else
   printf '  \033[33m·\033[0m 未找到 chrome-headless-shell，跳过\n'
