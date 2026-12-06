@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<title>茶温实验台 · 学生端</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🍵</text></svg>">
+</head>
+<body>
+
+<!-- ========== 进入 ========== -->
+<div class="gate" id="gate">
+  <div class="gate-inner">
+    <div class="logo">
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none">
+        <path d="M8 18h26a4 4 0 0 1 0 0v6a13 13 0 0 1-13 13h0A13 13 0 0 1 8 24v-6Z" stroke="#1b6b58" stroke-width="2.2"/>
+        <path d="M34 21h3a4 4 0 0 1 0 8h-3" stroke="#1b6b58" stroke-width="2.2"/>
+        <path d="M14 8c0 2 2 2 2 4M21 6c0 2 2 2 2 4" stroke="#c08428" stroke-width="2" stroke-linecap="round"/>
+        <path d="M4 40h36" stroke="#1b6b58" stroke-width="2.2" stroke-linecap="round" opacity=".35"/>
+      </svg>
+    </div>
+    <h1>茶水的最佳饮用时间</h1>
+    <p class="sub">数学建模实验 · 学生端</p>
+
+    <div class="join-card">
+      <label class="eyebrow">房间码</label>
+      <input id="roomInput" class="room-input" inputmode="numeric" maxlength="6" placeholder="······" autocomplete="off">
+
+      <label class="eyebrow" style="margin-top:18px">我们组</label>
+      <div class="grp-grid" id="grpGrid"></div>
+
+      <label class="eyebrow" style="margin-top:18px">昵称 <span class="muted" style="letter-spacing:0;text-transform:none;font-weight:400">（可留空）</span></label>
+      <input id="nickInput" class="field" maxlength="10" placeholder="如：测水温的小陈" autocomplete="off">
+
+      <button class="btn" id="joinBtn" style="width:100%;margin-top:22px;height:52px">进入课堂</button>
+      <p class="tiny" id="joinErr"></p>
+    </div>
+    <p class="foot-note">数据只在本教室局域网内传输，课后随课堂一起清空。</p>
+  </div>
+</div>
+
+<!-- ========== 候场 ========== -->
+<div class="pending" id="pending" hidden>
+  <div class="pend-ring"><span></span></div>
+  <h2>已提交入班申请</h2>
+  <p class="muted" id="pendGroup"></p>
+  <p class="small" style="max-width:320px;margin:14px auto 0">老师在教师端点一下"放行"，你就能开始。<br>请把平板屏幕朝上放在桌上。</p>
+  <button class="btn ghost sm" id="cancelJoin" style="margin-top:26px">换个组号</button>
+</div>
+
+<!-- ========== 主界面 ========== -->
+<div id="app" hidden>
+  <div class="topbar">
+    <div class="inner">
+      <div class="badge-group"><span class="dot" id="liveDot"></span><span id="grpTag">第 ? 组</span></div>
+      <div class="spacer"></div>
+      <div class="sync" id="syncTag"><span class="muted small"></span></div>
+    </div>
+    <div class="steps-wrap"><div class="steps" id="steps"></div></div>
+  </div>
+
+  <main class="student" id="main"></main>
+
+  <!-- 底部主操作（随页面流，吸底，不遮挡内容） -->
+  <div class="dock" id="dock" hidden>
+    <div class="dock-inner">
+      <div class="dock-note" id="dockNote"></div>
+      <button class="btn" id="dockBtn">提交</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script src="./chart.js"></script>
+<script src="./model.js"></script>
+<script src="./demo.js"></script>
+<script src="./student.js"></script>
+</body>
+</html>

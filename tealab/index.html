@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>茶温实验台 · 在线演示</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🍵</text></svg>">
+<style>
+  .wrap-demo { min-height: 100dvh; display: grid; place-items: center; padding: 34px 20px;
+    background: radial-gradient(1000px 460px at 50% -6%, #eaf1ec, transparent 60%), var(--paper); }
+  .demo-inner { max-width: 720px; width: 100%; }
+  .demo-head { text-align: center; margin-bottom: 26px; }
+  .demo-head h1 { font-size: 30px; margin: 14px 0 8px; }
+  .demo-head p { color: var(--ink-3); margin: 0; font-size: 14.5px; }
+  .launch { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 620px) { .launch { grid-template-columns: 1fr; } }
+  .launch a {
+    display: block; text-decoration: none; color: inherit; background: var(--card);
+    border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px;
+    box-shadow: var(--sh); transition: all .16s;
+  }
+  .launch a:hover { border-color: var(--jade); transform: translateY(-2px); box-shadow: var(--sh-2); }
+  .launch .ico { font-size: 26px; }
+  .launch h3 { font-size: 18px; margin: 10px 0 6px; }
+  .launch p { margin: 0; font-size: 13px; color: var(--ink-3); line-height: 1.6; }
+  .howto { margin-top: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px 24px; box-shadow: var(--sh); }
+  .howto h4 { font-size: 14px; margin: 0 0 10px; color: var(--ink-2); letter-spacing: .04em; }
+  .howto ol { margin: 0; padding-left: 20px; line-height: 2; font-size: 14px; }
+  .howto code { background: #f0ece1; padding: 2px 8px; border-radius: 6px; font-family: var(--mono); font-size: 13px; color: var(--jade-d); }
+  .fine { margin-top: 18px; font-size: 12px; color: var(--ink-3); line-height: 1.9; text-align: center; }
+  .badge-demo {
+    display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--amber-l);
+    color: #8a5c14; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap-demo">
+  <div class="demo-inner">
+    <div class="demo-head">
+      <svg width="52" height="52" viewBox="0 0 48 48" fill="none">
+        <path d="M8 18h26v6a13 13 0 0 1-13 13A13 13 0 0 1 8 24v-6Z" stroke="#1b6b58" stroke-width="2.2"/>
+        <path d="M34 21h3a4 4 0 0 1 0 8h-3" stroke="#1b6b58" stroke-width="2.2"/>
+        <path d="M14 8c0 2 2 2 2 4M21 6c0 2 2 2 2 4" stroke="#c08428" stroke-width="2" stroke-linecap="round"/>
+        <path d="M4 40h36" stroke="#1b6b58" stroke-width="2.2" stroke-linecap="round" opacity=".35"/>
+      </svg>
+      <h1>茶温实验台 · 在线演示</h1>
+      <p>《茶水的最佳饮用时间》题目级数据采集　<span class="badge-demo">纯前端 · 无需服务器</span></p>
+    </div>
+
+    <div class="launch">
+      <a href="./teacher.html?demo=1">
+        <span class="ico">🫖</span>
+        <h3>教师端</h3>
+        <p>大屏看板：放行平板、推进环节、四图同屏、逐题透视、逐组评语。<br>演示 PIN：<b style="color:var(--jade-d)">246810</b></p>
+      </a>
+      <a href="./student.html?demo=1&r=888888">
+        <span class="ico">🍵</span>
+        <h3>学生端</h3>
+        <p>平板上的那一屏：录数据、选模型、拖参数、做检验。<br>房间码已填好：<b style="color:var(--jade-d)">888888</b></p>
+      </a>
+    </div>
+
+    <div class="howto">
+      <h4>怎么看最接近真课堂</h4>
+      <ol>
+        <li>先开<b>教师端</b>，输入 PIN <code>246810</code>。里面已经预置了 3 个组的数据，可以直接看「模型战场」。</li>
+        <li><b>新开一个窗口</b>打开学生端，选「第 4 组」进入 —— 教师端右上角会出现「放行 1 台」。</li>
+        <li>放行后，教师端点「下一环节」，学生端会跟着走；走到第 9 步，点「一键生成全组评语 → 全部发送」。</li>
+        <li>两个窗口并排，就是一个迷你课堂：一边是大屏，一边是平板。</li>
+      </ol>
+    </div>
+
+    <p class="fine">
+      数据只存在你自己的浏览器里（localStorage），不上传任何服务器，关掉页面重开就恢复初始样例。<br>
+      真实课堂请用本机局域网版：教师电脑双击「启动.command」，平板扫码接入，数据留在本机。
+    </p>
+  </div>
+</div>
+</body>
+</html>

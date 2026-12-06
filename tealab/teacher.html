@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>茶温实验台 · 教师端</title>
+<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>🫖</text></svg>">
+<style>
+  .brand { font-family: var(--serif); font-weight: 700; font-size: 17px; letter-spacing: .02em; }
+  .brand span { color: var(--ink-3); font-size: 12px; font-weight: 400; margin-left: 8px; font-family: var(--sans); }
+  .roomchip {
+    display: flex; align-items: center; gap: 8px; background: var(--jade-l);
+    border: 1px solid #c6ded3; border-radius: 10px; padding: 4px 12px 4px 8px;
+  }
+  .roomchip .l { font-size: 11px; color: var(--jade-d); opacity: .75; }
+</style>
+</head>
+<body class="teacher">
+
+<!-- 登录 -->
+<div class="modal-bg" id="loginBg">
+  <div class="modal">
+    <h2 style="font-size:22px">教师端登录</h2>
+    <p class="small muted" style="margin:6px 0 18px">PIN 只显示在上课这台电脑的终端窗口里，学生扫二维码是看不到的。</p>
+    <input class="field" id="pinInput" inputmode="numeric" maxlength="6" placeholder="6 位 PIN"
+           style="font-size:24px;text-align:center;letter-spacing:.3em;font-family:var(--mono)">
+    <div class="hstack" style="margin-top:14px">
+      <button class="btn" id="pinBtn" style="flex:1">进入</button>
+    </div>
+    <p class="tiny" id="pinErr"></p>
+  </div>
+</div>
+
+<div id="shell" hidden>
+  <div class="tbar">
+    <div class="inner">
+      <div class="brand">茶温实验台<span>课堂建模数据采集</span></div>
+      <div class="roomchip"><span class="l">房间码</span><span class="roomcode" id="roomCode">······</span></div>
+      <button class="btn sm ghost" id="qrBtn">二维码</button>
+      <button class="btn sm" id="approveBtn" hidden>放行 <b id="pendN">0</b> 台</button>
+      <div class="spacer"></div>
+      <div class="hstack">
+        <button class="btn sm ghost" id="prevStage">‹ 上一环节</button>
+        <span class="pill jade" id="stageName" style="min-width:96px;text-align:center">候场</span>
+        <button class="btn sm" id="nextStage">下一环节 ›</button>
+      </div>
+      <button class="btn sm ghost" id="lockBtn" title="锁定已讲完的环节，学生只能改当前环节">🔓 可回改</button>
+      <button class="btn sm ghost" id="cfgBtn">设置</button>
+      <button class="btn sm ghost" id="closeBtn">下课</button>
+    </div>
+    <div class="inner" style="padding-top:0;padding-bottom:8px">
+      <div class="ttabs" id="tabs"></div>
+      <div class="spacer"></div>
+      <span class="small muted" id="clock"></span>
+    </div>
+  </div>
+  <div style="max-width:1600px;margin:0 auto;padding:18px 20px 60px" id="view"></div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+<div id="modalHost"></div>
+
+<script src="./chart.js"></script>
+<script src="./model.js"></script>
+<script src="./demo.js"></script>
+<script src="./qrcode.js"></script>
+<script src="./teacher.js"></script>
+</body>
+</html>
