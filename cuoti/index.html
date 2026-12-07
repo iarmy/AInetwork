@@ -261,6 +261,35 @@ input:focus,textarea:focus,select:focus{border-color:#d3a797;box-shadow:0 0 0 3p
 .varc .va{margin-top:8px;font-size:13px;color:var(--ink2);white-space:pre-wrap;background:var(--soft2);border-radius:9px;padding:10px}
 .verify{font-size:11.5px;display:flex;gap:6px;align-items:flex-start;margin-top:8px;color:var(--muted)}
 
+/* ---------- math ---------- */
+.mth{font-family:"Cambria Math","Latin Modern Math","Times New Roman","Songti SC",serif;font-size:1.04em;line-height:1.9;letter-spacing:.01em}
+.mth .msp{display:inline-block;width:.26em}
+.mth .msp2{width:.9em}
+.mth .msp3{width:1.8em}
+.mth .msym{font-family:inherit}
+.mth sup{font-size:.68em;line-height:0;vertical-align:.42em}
+.mth sub{font-size:.68em;line-height:0;vertical-align:-.26em}
+.mth .msc{display:inline-block;white-space:nowrap}
+.mth .mscripts{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.68em;line-height:1.1;margin-left:.06em}
+.mth .mfrac{display:inline-block;vertical-align:-.48em;text-align:center;margin:0 .16em;font-size:.97em;line-height:1.25}
+.mth .mfrac .num{display:block;padding:0 .22em;border-bottom:1px solid currentColor}
+.mth .mfrac .den{display:block;padding:0 .22em}
+.mth .msqrt{display:inline-block;white-space:nowrap}
+.mth .msqrt .rad{font-size:1.12em;line-height:.92}
+.mth .msqrt .sqbody{border-top:1px solid currentColor;padding:0 .14em 0 .02em;margin-left:-.01em}
+.mth .msqrt .midx{font-size:.6em;vertical-align:.9em;margin-right:.08em}
+.mth .mtext{font-family:inherit;font-style:normal;white-space:pre}
+.mth .mop{font-family:inherit;font-style:normal;padding-right:.1em}
+.mth .mbb{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-style:normal}
+.mth .mover{border-top:1px solid currentColor;padding-top:.05em}
+.mth .mcases{display:inline-flex;align-items:center;vertical-align:middle;margin-left:.16em}
+.mth .mbrace{font-family:"Times New Roman",serif;font-size:2.15em;line-height:.9;transform:scaleX(.78);transform-origin:left center;margin-right:.02em}
+.mth .mcases .mrow{display:block;white-space:nowrap;line-height:1.7;padding-left:.1em}
+.mth .mvec{position:relative;display:inline-block;line-height:1;padding-top:.12em;vertical-align:baseline}
+.mth .mvec::after{content:"→";position:absolute;left:50%;top:-.30em;transform:translateX(-50%) scaleX(.7);font-size:.5em;line-height:1}
+.mth.mdisp{display:block;text-align:center;margin:.55em 0;font-size:1.08em}
+.mth-inline{white-space:normal}
+
 /* ---------- calendar / heatmap ---------- */
 .calhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .calmonth{font-size:13px;font-weight:650}
@@ -482,7 +511,17 @@ function hashStr(s) {
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return (h >>> 0).toString(36);
 }
-function truncate(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n) + '…' : s; }
+function truncate(s, n) {
+  s = String(s || '');
+  if (s.length <= n) return s;
+  let cut = s.slice(0, n);
+  if ((cut.match(/\$/g) || []).length % 2 === 1) {
+    const next = s.indexOf('$', n);
+    if (next >= 0 && next - n < 40) cut = s.slice(0, next + 1);
+    else cut = cut.slice(0, cut.lastIndexOf('$'));
+  }
+  return cut + '…';
+}
 function escapeAttr(s) { return esc(s).replace(/\n/g, '&#10;'); }
 
 let toastTimer;
@@ -493,6 +532,157 @@ function toast(msg, ms = 2300) {
   t.classList.add('on');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('on'), ms);
+}
+
+/* ---------- 0b. 数学公式（轻量 LaTeX，无依赖） ---------- */
+const MSYM = {
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η',
+  theta: 'θ', vartheta: 'ϑ', iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π',
+  rho: 'ρ', sigma: 'σ', tau: 'τ', upsilon: 'υ', phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω',
+  Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π', Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω',
+  le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', equiv: '≡', sim: '∼', cong: '≅', propto: '∝',
+  ll: '≪', gg: '≫', pm: '±', mp: '∓', times: '×', div: '÷', cdot: '·', ast: '∗', circ: '∘', bullet: '•',
+  cup: '∪', cap: '∩', setminus: '∖', subset: '⊂', subseteq: '⊆', supset: '⊃', supseteq: '⊇',
+  in: '∈', notin: '∉', ni: '∋', emptyset: '∅', varnothing: '∅', forall: '∀', exists: '∃', neg: '¬',
+  land: '∧', lor: '∨', therefore: '∴', because: '∵', infty: '∞', partial: '∂', nabla: '∇',
+  sum: '∑', prod: '∏', int: '∫', oint: '∮', to: '→', rightarrow: '→', leftarrow: '←', leftrightarrow: '↔',
+  Rightarrow: '⇒', Leftarrow: '⇐', Leftrightarrow: '⇔', mapsto: '↦', uparrow: '↑', downarrow: '↓',
+  angle: '∠', triangle: '△', parallel: '∥', perp: '⊥', degree: '°', prime: '′', Prime: '″',
+  ldots: '…', dots: '…', cdots: '⋯', vdots: '⋮', ddots: '⋱', S: '§'
+};
+const MFUNC = new Set(['sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'arcsin', 'arccos', 'arctan',
+  'log', 'ln', 'lg', 'lim', 'max', 'min', 'sup', 'inf', 'exp', 'det', 'gcd']);
+const MBB = { R: 'ℝ', N: 'ℕ', Z: 'ℤ', Q: 'ℚ', C: 'ℂ', P: 'ℙ' };
+const mEsc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function mathToHtml(tex) {
+  const src = String(tex == null ? '' : tex);
+  let i = 0;
+
+  function ws() { while (i < src.length && /\s/.test(src[i])) i++; }
+
+  function readGroup() {
+    ws();
+    if (i >= src.length) return '';
+    if (src[i] === '{') { i++; const h = seq('}'); if (src[i] === '}') i++; return h; }
+    if (src[i] === '\\') return command();
+    return mEsc(src[i++]);
+  }
+
+  function readRawGroup() {
+    ws();
+    if (src[i] !== '{') return '';
+    i++;
+    let depth = 1, out = '';
+    while (i < src.length) {
+      const c = src[i++];
+      if (c === '{') depth++;
+      else if (c === '}') { depth--; if (!depth) break; }
+      out += c;
+    }
+    return out;
+  }
+
+  function ser(a) {
+    if (a.sup === '<span class="msym">°</span>' && !a.sub) return a.html + '°';
+    if (!a.sup && !a.sub) return a.html;
+    const base = `<span class="mbase">${a.html}</span>`;
+    if (a.sup && a.sub) return `<span class="msc">${base}<span class="mscripts"><sup>${a.sup}</sup><sub>${a.sub}</sub></span></span>`;
+    if (a.sup) return `<span class="msc">${base}<sup>${a.sup}</sup></span>`;
+    return `<span class="msc">${base}<sub>${a.sub}</sub></span>`;
+  }
+
+  function command() {
+    i++;                                     // 反斜杠
+    if (i >= src.length) return '';
+    if (src[i] === '\\') { i++; return '<span class="mbr"></span>'; }
+    let name = '';
+    if (/[A-Za-z]/.test(src[i])) { while (i < src.length && /[A-Za-z]/.test(src[i])) name += src[i++]; }
+    else name = src[i++];
+    if (name === ',' || name === ';' || name === ':' || name === ' ') return '<span class="msp"></span>';
+    if (name === '!') return '';
+    if (name === 'quad') return '<span class="msp msp2"></span>';
+    if (name === 'qquad') return '<span class="msp msp3"></span>';
+    if (name === 'frac' || name === 'dfrac' || name === 'tfrac') {
+      const a = readGroup(), b = readGroup();
+      return `<span class="mfrac"><span class="num">${a}</span><span class="den">${b}</span></span>`;
+    }
+    if (name === 'sqrt') {
+      ws();
+      let idx = '';
+      if (src[i] === '[') { i++; idx = seq(']'); if (src[i] === ']') i++; }
+      const body = readGroup();
+      return `<span class="msqrt">${idx ? `<span class="midx">${idx}</span>` : ''}<span class="rad">√</span><span class="sqbody">${body}</span></span>`;
+    }
+    if (name === 'text' || name === 'mathrm' || name === 'textrm' || name === 'operatorname') {
+      return `<span class="mtext">${mEsc(readRawGroup())}</span>`;
+    }
+    if (name === 'mathbb') return `<span class="mbb">${[...readRawGroup()].map(c => MBB[c] || c).join('')}</span>`;
+    if (name === 'vec' || name === 'overrightarrow') return `<span class="mvec">${readGroup()}</span>`;
+    if (name === 'overline' || name === 'bar') return `<span class="mover">${readGroup()}</span>`;
+    if (name === 'left' || name === 'right') {
+      ws();
+      if (i >= src.length) return '';
+      return src[i] === '\\' ? command() : mEsc(src[i++]);
+    }
+    if (name === 'begin') {
+      const env = readRawGroup();
+      const endTag = '\\end{' + env + '}';
+      const j = src.indexOf(endTag, i);
+      const body = j >= 0 ? src.slice(i, j) : src.slice(i);
+      i = j >= 0 ? j + endTag.length : src.length;
+      if (env === 'cases' || env === 'aligned' || env === 'array') {
+        const rows = body.split(/\\\\/).map(r => r.split('&').map(c => mathToHtml(c.trim())).filter(Boolean));
+        return `<span class="mcases"><span class="mbrace">{</span><span class="mrows">${rows.map(r => `<span class="mrow">${r.join('<span class="msp msp2"></span>')}</span>`).join('')}</span></span>`;
+      }
+      return '';
+    }
+    if (name === 'end') { readRawGroup(); return ''; }
+    if (MSYM[name] !== undefined) return `<span class="msym">${MSYM[name]}</span>`;
+    if (MFUNC.has(name)) return `<span class="mop">${name}</span>`;
+    if (name === '{' || name === '}' || name === '%' || name === '$' || name === '&' || name === '#' || name === '_') return mEsc(name);
+    return `<span class="mtext">${mEsc(name)}</span>`;
+  }
+
+  function seq(stop) {
+    const parts = [];
+    while (i < src.length) {
+      const ch = src[i];
+      if (stop && ch === stop) break;
+      if (ch === '^' || ch === '_') {
+        i++;
+        const arg = readGroup();
+        let t = parts[parts.length - 1];
+        if (!t) { t = { html: '', sup: '', sub: '' }; parts.push(t); }
+        if (ch === '^') t.sup = arg; else t.sub = arg;
+        continue;
+      }
+      if (ch === '{') { i++; parts.push({ html: seq('}'), sup: '', sub: '' }); if (src[i] === '}') i++; continue; }
+      if (ch === '\\') { parts.push({ html: command(), sup: '', sub: '' }); continue; }
+      if (ch === '}' || ch === ']') break;
+      i++;
+      parts.push({ html: mEsc(ch), sup: '', sub: '' });
+    }
+    return parts.map(ser).join('');
+  }
+
+  return seq('');
+}
+
+function rich(str) {
+  const s = String(str == null ? '' : str);
+  if (!s) return '';
+  let out = '', last = 0, m;
+  const re = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g;
+  while ((m = re.exec(s))) {
+    out += mEsc(s.slice(last, m.index));
+    const disp = m[1] != null || m[3] != null;
+    const tex = m[1] != null ? m[1] : m[2] != null ? m[2] : m[3] != null ? m[3] : m[4];
+    out += `<span class="mth${disp ? ' mdisp' : ''}">${mathToHtml(tex)}</span>`;
+    last = re.lastIndex;
+  }
+  out += mEsc(s.slice(last));
+  return out;
 }
 
 /* ---------- 1. 弹窗 ---------- */
@@ -1172,12 +1362,12 @@ function openDayDetail(day, sid) {
     ${log ? `${log.items.slice(-20).reverse().map(r => `
       <div class="dayrow">
         <span class="chip ${r.grade === 2 ? 'ok' : r.grade === 1 ? '' : 'bad'}">${['还不会', '有点模糊', '掌握了'][r.grade] || ''}</span>
-        <div style="flex:1;min-width:0">${esc(truncate(r.stem || '（图片题）', 52))}</div>
+        <div style="flex:1;min-width:0">${rich(truncate(r.stem || '（图片题）', 52))}</div>
         ${r.interval ? `<span class="tiny muted">→ ${r.interval} 天</span>` : ''}
       </div>`).join('')}` : ''}
     ${dueItems.length ? `<div class="sep"></div>
       <div class="tiny muted" style="margin-bottom:4px">当天到期（${dueItems.length}）</div>
-      ${dueItems.slice(0, 10).map(it => `<div class="dayrow"><div style="flex:1;min-width:0">${esc(truncate(it.stem || '（图片题）', 52))}</div>
+      ${dueItems.slice(0, 10).map(it => `<div class="dayrow"><div style="flex:1;min-width:0">${rich(truncate(it.stem || '（图片题）', 52))}</div>
         <span class="chip">${esc(subjName(it.subjectId))}</span></div>`).join('')}` : ''}
     <div class="mfoot">
       ${day === dayStr() ? `<button class="btn btn-primary" id="dayRev">现在复习</button>` : ''}
@@ -1259,7 +1449,7 @@ function reportHtml(r) {
     <h2>错因分布</h2>
     ${r.reasonList.length ? `<ul>${r.reasonList.map(([k, v]) => `<li>${esc(k)} · ${v} 道</li>`).join('')}</ul>` : '<p>还没有标注错因。</p>'}
     <h2>还欠着的（逾期前 5）</h2>
-    ${r.overdue.length ? `<ul>${r.overdue.map(o => `<li>逾期 ${o.late} 天 · ${esc(o.subj)} · ${esc(truncate(o.stem, 46))}</li>`).join('')}</ul>` : '<p>没有逾期，很好。</p>'}
+    ${r.overdue.length ? `<ul>${r.overdue.map(o => `<li>逾期 ${o.late} 天 · ${esc(o.subj)} · ${rich(truncate(o.stem, 46))}</li>`).join('')}</ul>` : '<p>没有逾期，很好。</p>'}
     <h2>每日记录</h2>
     <table><thead><tr><th>日期</th><th>复习</th><th>掌握</th><th>模糊</th><th>还不会</th></tr></thead><tbody>
       ${rows.length ? rows.map(d => `<tr><td>${d.day.slice(5)}</td><td>${d.n}</td><td>${d.g[2]}</td><td>${d.g[1]}</td><td>${d.g[0]}</td></tr>`).join('') : '<tr><td colspan="5">本月没有复习记录</td></tr>'}
@@ -1441,7 +1631,7 @@ VIEWS.overview = {
             <div class="subj" style="align-items:flex-start">
               <div class="badge" style="background:${subjColor(it.subjectId)}1a;color:${subjColor(it.subjectId)};font-size:12px">${esc(subjName(it.subjectId).slice(0, 1))}</div>
               <div style="flex:1;min-width:0">
-                <div class="small" style="line-height:1.55">${esc(truncate(it.stem || '（图片题）', 70))}</div>
+                <div class="small" style="line-height:1.55">${rich(truncate(it.stem || '（图片题）', 70))}</div>
                 <div class="meta">${esc(it.knowledge || '未标知识点')} · ${it.errorReason ? esc(it.errorReason) : '未标错因'} · ${dueDays(it) > 0 ? `逾期 ${dueDays(it)} 天` : '今天到期'}</div>
               </div>
               <button class="btn btn-sm" data-quickreview="${it.id}">复习 ›</button>
@@ -1468,7 +1658,7 @@ VIEWS.overview = {
               <div class="it">
                 <div style="width:6px;height:6px;border-radius:50%;background:${subjColor(it.subjectId)};margin-top:7px;flex:0 0 6px"></div>
                 <div style="flex:1;min-width:0">
-                  <div class="txt">${esc(it.stem || '（图片题）')}</div>
+                  <div class="txt">${rich(it.stem || '（图片题）')}</div>
                   <div class="meta">${esc(subjName(it.subjectId))} · ${new Date(it.createdAt).toLocaleDateString('zh-CN')}</div>
                 </div>
               </div>`).join('') : `<div class="muted small">还没有题。</div>`}
@@ -2238,7 +2428,7 @@ function itemCardHtml(it) {
       <span class="chip ${statusChipClass(it)}">${STATUS_TEXT[statusOf(it)]}</span>
       ${it.star ? '<span class="chip warn">★ 重点</span>' : ''}
     </div>
-    <div class="stem">${esc(it.stem || '（图片题，还没补题干）')}</div>
+    <div class="stem">${rich(it.stem || '（图片题，还没补题干）')}</div>
     <div class="foot">
       <span>${dueText(it)}</span>
       <span class="dot"></span>
@@ -2278,15 +2468,15 @@ function openItemModal(id) {
           ${it.knowledge ? `<span class="chip">${esc(it.knowledge)}</span>` : ''}
           <span class="chip">难度 ${it.difficulty || 2}</span>
         </div>
-        <h3 style="font-size:14px;font-weight:500;line-height:1.7;white-space:pre-wrap">${esc(it.stem || '（图片题）')}</h3>
+        <h3 style="font-size:14px;font-weight:500;line-height:1.7;white-space:pre-wrap">${rich(it.stem || '（图片题）')}</h3>
       </div>
       <button class="btn btn-icon" data-close>×</button>
     </div>
     ${(it.images || []).length ? `<div class="thumbs" style="margin-bottom:12px">${it.images.map(u => `<div class="thumb"><img src="${u}" alt=""></div>`).join('')}</div>` : ''}
-    ${it.answer ? `<div class="answerbox" style="margin-top:0;border-top:0;padding-top:0"><h4>参考答案</h4><div class="body">${esc(it.answer)}</div></div>` : ''}
-    ${it.solution ? `<div class="answerbox"><h4>解题思路</h4><div class="body">${esc(it.solution)}</div></div>` : ''}
+    ${it.answer ? `<div class="answerbox" style="margin-top:0;border-top:0;padding-top:0"><h4>参考答案</h4><div class="body">${rich(it.answer)}</div></div>` : ''}
+    ${it.solution ? `<div class="answerbox"><h4>解题思路</h4><div class="body">${rich(it.solution)}</div></div>` : ''}
     ${it.errorReason ? `<div class="answerbox"><h4>当时为什么错</h4><div class="body">${esc(it.errorReason)}</div></div>` : ''}
-    ${it.lastWork ? `<div class="answerbox"><h4>上次你写的思路</h4><div class="body" style="color:#52645a">${esc(it.lastWork)}</div></div>` : ''}
+    ${it.lastWork ? `<div class="answerbox"><h4>上次你写的思路</h4><div class="body" style="color:#52645a">${rich(it.lastWork)}</div></div>` : ''}
     <div class="answerbox">
       <h4>复习节奏</h4>
       <div class="small muted">下次：${s.dueDay}（${dueText(it)}） · 间隔 ${s.interval || 0} 天 · 连续掌握 ${s.streak || 0} 次 · 遗忘 ${s.lapses || 0} 次</div>
@@ -2534,7 +2724,7 @@ VIEWS.review = {
           <span class="prog">${ses.idx + 1}/${total} · 今日已复习 ${d.reviewed || 0} 道</span>
         </div>
 
-        <div class="stem">${esc(it.stem || '（图片题）')}</div>
+        <div class="stem">${rich(it.stem || '（图片题）')}</div>
         ${(it.images || []).length ? it.images.map(u => `<img class="img" src="${u}" alt="">`).join('') : ''}
 
         ${!ses.revealed ? `
@@ -2552,10 +2742,10 @@ VIEWS.review = {
           </div>
         ` : `
           <div class="answerbox">
-            ${it.answer ? `<h4>参考答案</h4><div class="body">${esc(it.answer)}</div>` : `<h4>参考答案</h4><div class="body muted">（这道题没有存答案，可以在题库里补上）</div>`}
-            ${it.solution ? `<h4 style="margin-top:14px">解题思路</h4><div class="body">${esc(it.solution)}</div>` : ''}
+            ${it.answer ? `<h4>参考答案</h4><div class="body">${rich(it.answer)}</div>` : `<h4>参考答案</h4><div class="body muted">（这道题没有存答案，可以在题库里补上）</div>`}
+            ${it.solution ? `<h4 style="margin-top:14px">解题思路</h4><div class="body">${rich(it.solution)}</div>` : ''}
             ${it.errorReason ? `<h4 style="margin-top:14px">上次为什么错</h4><div class="body" style="color:#8a5a1a">${esc(it.errorReason)}</div>` : ''}
-            ${it.lastWork && it.lastWork !== ses.work ? `<h4 style="margin-top:14px">上一次你写的思路</h4><div class="body muted">${esc(it.lastWork)}</div>` : ''}
+            ${it.lastWork && it.lastWork !== ses.work ? `<h4 style="margin-top:14px">上一次你写的思路</h4><div class="body muted">${rich(it.lastWork)}</div>` : ''}
           </div>
           <div class="grades">
             <button class="grade" data-g="0"><b>还不会</b><span>${labelFor(preview.no)}再见</span></button>
@@ -2657,7 +2847,7 @@ function openVariants(item) {
     </div>
     <div class="infobox" style="margin-bottom:12px">
       <div class="small" style="font-weight:600;margin-bottom:2px">原题</div>
-      <div class="small" style="white-space:pre-wrap;max-height:110px;overflow:auto">${esc(item.stem || '（图片题）')}</div>
+      <div class="small" style="white-space:pre-wrap;max-height:110px;overflow:auto">${rich(item.stem || '（图片题）')}</div>
     </div>
     <div class="row" style="align-items:center;margin-bottom:12px">
       <select id="varMode" style="width:auto">
@@ -3497,13 +3687,13 @@ function buildPaperHtml(order, opts) {
   const subj = opts.subject ? ` · ${subjName(opts.subject)}` : '';
   const body = items.map((it, i) => `
     <div class="pitem">
-      <div class="pstem"><span class="pno">${i + 1}.</span>${esc(it.stem || '（图片题，见附页）')}</div>
+      <div class="pstem"><span class="pno">${i + 1}.</span>${rich(it.stem || '（图片题，见附页）')}</div>
       ${(it.images || []).map(u => `<img class="pimg" src="${u}" alt="">`).join('')}
       <div class="pblank" style="height:${opts.blank}mm"></div>
     </div>`).join('');
   const answers = items.map((it, i) => `
-    <div class="ans"><b>${i + 1}.</b> ${esc(it.answer || '（原题未存答案）')}
-      ${it.solution ? `<div style="font-size:12px;color:#444;margin-top:2px">${esc(it.solution)}</div>` : ''}
+    <div class="ans"><b>${i + 1}.</b> ${rich(it.answer || '（原题未存答案）')}
+      ${it.solution ? `<div style="font-size:12px;color:#444;margin-top:2px">${rich(it.solution)}</div>` : ''}
     </div>`).join('');
   return `<div class="paper">
     <h1>${esc(opts.title || '错题重练')}</h1>
