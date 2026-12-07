@@ -746,11 +746,27 @@ function openDB() {
 }
 
 const LS_PREFIX = 'cuti:';
-const lsGet = name => { try { return JSON.parse(localStorage.getItem(LS_PREFIX + name) || '[]'); } catch { return []; } };
-const lsSet = (name, arr) => localStorage.setItem(LS_PREFIX + name, JSON.stringify(arr));
+const MEM = { kv: [], subjects: [], items: [] };
+let __memOnly = false;
+
+function lsLoad(name) {
+  try {
+    const raw = localStorage.getItem(LS_PREFIX + name);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return null; }
+}
+function memArr(name) { return MEM[name] || (MEM[name] = []); }
+function persist(name) {
+  if (__db || __memOnly) return;
+  try { localStorage.setItem(LS_PREFIX + name, JSON.stringify(MEM[name] || [])); }
+  catch { __memOnly = true; }
+}
+function storageLabel() {
+  return S.storageMode === 'idb' ? 'IndexedDB' : S.storageMode === 'ls' ? '浏览器缓存(降级)' : '内存模式（刷新即丢）';
+}
 
 async function storeAll(name) {
-  if (!__db) return lsGet(name);
+  if (!__db) return memArr(name).slice();
   return new Promise((resolve, reject) => {
     const tx = __db.transaction(name, 'readonly');
     const rq = tx.objectStore(name).getAll();
@@ -760,10 +776,10 @@ async function storeAll(name) {
 }
 async function storePut(name, val) {
   if (!__db) {
-    const arr = lsGet(name), key = STORE_KEYS[name], k = val[key];
+    const arr = memArr(name), key = STORE_KEYS[name], k = val[key];
     const i = arr.findIndex(x => x[key] === k);
     if (i >= 0) arr[i] = val; else arr.push(val);
-    lsSet(name, arr);
+    persist(name);
     return;
   }
   return new Promise((resolve, reject) => {
@@ -774,7 +790,12 @@ async function storePut(name, val) {
   });
 }
 async function storeDel(name, key) {
-  if (!__db) { const kk = STORE_KEYS[name]; lsSet(name, lsGet(name).filter(x => x[kk] !== key)); return; }
+  if (!__db) {
+    const kk = STORE_KEYS[name];
+    MEM[name] = memArr(name).filter(x => x[kk] !== key);
+    persist(name);
+    return;
+  }
   return new Promise((resolve, reject) => {
     const tx = __db.transaction(name, 'readwrite');
     tx.objectStore(name).delete(key);
@@ -783,7 +804,7 @@ async function storeDel(name, key) {
   });
 }
 async function storeClear(name) {
-  if (!__db) { lsSet(name, []); return; }
+  if (!__db) { MEM[name] = []; persist(name); return; }
   return new Promise((resolve, reject) => {
     const tx = __db.transaction(name, 'readwrite');
     tx.objectStore(name).clear();
@@ -869,6 +890,14 @@ async function boot() {
   } catch (e) {
     __db = null;
     __storageMode = 'ls';
+  }
+  if (!__db) {
+    for (const n of ['kv', 'subjects', 'items']) {
+      const loaded = lsLoad(n);
+      if (Array.isArray(loaded) && loaded.length) MEM[n] = loaded;
+    }
+    persist('kv');
+    __storageMode = __memOnly ? 'mem' : 'ls';
   }
   S.storageMode = __storageMode;
 
@@ -1021,7 +1050,7 @@ function renderNav() {
   $$('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
 
   $('#sideFoot').innerHTML = `
-    <div>本地存储 · <b>${S.storageMode === 'idb' ? 'IndexedDB' : '浏览器缓存(降级)'}</b></div>
+    <div>本地存储 · <b>${storageLabel()}</b></div>
     <div style="margin-top:4px">${S.items.length} 道题 · 上次备份 ${S.settings.lastExportAt ? esc(S.settings.lastExportAt.slice(0, 10)) : '未备份'}</div>`;
 }
 
@@ -1519,6 +1548,14 @@ function openMonthReport() {
 }
 
 /* ---------- 8. 概览 ---------- */
+function storageBanner() {
+  if (S.storageMode !== 'mem') return '';
+  return `<div class="warnbox" style="margin-bottom:12px">
+    <b>当前页面不允许本地存储</b>（多半是嵌在侧边栏或沙箱里打开的）。功能都能用，但<b>刷新就清空</b>。
+    想长期用：把 HTML 单独在浏览器里打开，或在设置里导出备份。
+  </div>`;
+}
+
 function greeting() {
   const h = new Date().getHours();
   if (h < 6) return '夜深了';
@@ -1547,6 +1584,7 @@ VIEWS.overview = {
 
     if (!S.items.length) {
       return `
+      ${storageBanner()}
       <div class="card pad" style="padding:26px">
         <div class="eyebrow tiny" style="letter-spacing:.2em;color:#5f7a68;font-weight:600">GET STARTED</div>
         <h2 style="margin:8px 0 6px;font-size:22px">先存一道错题，今天就算开工了。</h2>
@@ -1566,6 +1604,7 @@ VIEWS.overview = {
     }
 
     return `
+    ${storageBanner()}
     <div class="hero">
       <div style="max-width:560px">
         <div class="eyebrow">A LITTLE BETTER, EVERY DAY</div>
@@ -1715,10 +1754,18 @@ VIEWS.overview = {
     }
     const seedBtn = $('[data-seed]', host);
     if (seedBtn) seedBtn.onclick = async () => {
+      const label = seedBtn.textContent;
       seedBtn.disabled = true;
       seedBtn.textContent = '正在载入…';
-      await seedDemo();
-      toast('已载入示例：可以直接点「开始今日复习」');
+      try {
+        await seedDemo();
+        toast('已载入示例：可以直接点「开始今日复习」');
+      } catch (e) {
+        seedBtn.disabled = false;
+        seedBtn.textContent = label;
+        toast('载入失败：' + (e && e.message ? e.message : '未知错误'), 5000);
+        console.error(e);
+      }
     };
     $$('[data-addsub]', host).forEach(b => b.onclick = async () => {
       const name = await askText('新建科目', { placeholder: '例如：数学 / 物理 / 英语', tip: '只填名称即可，之后可改名或删除。' });
@@ -3844,13 +3891,14 @@ VIEWS.settings = {
 
       <div class="card pad">
         <div class="sec-title"><h2>数据与备份</h2>
-          <span class="hint">${S.storageMode === 'idb' ? 'IndexedDB' : 'localStorage（降级）'}</span></div>
+          <span class="hint">${storageLabel()}</span></div>
         <div class="row" style="align-items:center;gap:18px;margin-bottom:12px">
           <div><div class="tiny muted">题目</div><div style="font-size:20px;font-weight:650">${S.items.length}</div></div>
           <div><div class="tiny muted">科目</div><div style="font-size:20px;font-weight:650">${S.subjects.length}</div></div>
           <div><div class="tiny muted">数据体积</div><div style="font-size:20px;font-weight:650">${fmtBytes(size)}</div></div>
           <div><div class="tiny muted">上次导出</div><div class="small" style="font-weight:600">${S.settings.lastExportAt ? esc(S.settings.lastExportAt.slice(0, 10)) : '从未'}</div></div>
         </div>
+        ${S.storageMode === 'mem' ? `<div class="warnbox" style="margin-bottom:12px"><b>当前是内存模式</b>：这个页面不允许写入本地存储（侧边栏 / 沙箱常见），刷新后数据会丢。导出 JSON 仍然可用，建议导出后换到独立浏览器打开。</div>` : ''}
         ${stale ? `<div class="warnbox" style="margin-bottom:12px">${S.settings.lastExportAt ? '距上次导出已经有一阵子了。' : '还没有导出过备份。'}数据只在这台电脑的当前浏览器里，换电脑、清缓存、换浏览器都可能读不到——导出一次 JSON，比什么都省事。</div>` : ''}
         <div class="row">
           <button class="btn btn-primary" id="btnExport">导出备份 JSON</button>
@@ -4073,6 +4121,13 @@ function backupReminder() {
   document.addEventListener('keydown', onGlobalKeyExtra);
   document.addEventListener('paste', onPaste);
   window.addEventListener('beforeunload', () => { if (S.session && !S.session.finished) addFocus(nowMs() - S.session.cardStart); });
+  window.addEventListener('unhandledrejection', e => {
+    const msg = e.reason && (e.reason.message || String(e.reason));
+    toast('出错了：' + (msg || '未知错误'), 4500);
+  });
+  if (S.storageMode === 'mem') {
+    setTimeout(() => toast('这个页面不能写本地存储：能用，但刷新会丢', 5000), 800);
+  }
   backupReminder();
 })();
 
