@@ -116,18 +116,20 @@ function testPortalFilter() {
   const expect = (label, got, want) =>
     got === want ? ok(label, `得到 ${got}`) : bad(label, `期望 ${want}，实际 ${got}`);
 
-  expect('初始显示全部 13 张卡片', visible(), 13);
-  expect('初始计数文案', countEl.textContent, '共 13 个站点');
+  expect('初始显示全部 16 张卡片', visible(), 16);
+  expect('初始计数文案', countEl.textContent, '共 16 个站点');
 
   click('gesture'); expect('筛选「手势互动」', visible(), 5);
-  click('class');   expect('筛选「课堂工具」', visible(), 5);
-  click('subject'); expect('筛选「学科演示」', visible(), 3);
-  click('all');     expect('回到「全部」', visible(), 13);
+  click('class');   expect('筛选「课堂工具」', visible(), 7);
+  click('subject'); expect('筛选「学科演示」', visible(), 4);
+  click('all');     expect('回到「全部」', visible(), 16);
 
   search('数独');   expect('搜索「数独」', visible(), 1);
   search('量水');   expect('搜索「量水」', visible(), 1);
+  search('江苏');   expect('搜索「江苏」', visible(), 1);
+  search('盐水鸭'); expect('搜索「盐水鸭」关键词', visible(), 1);
   search('摄像头'); expect('搜索「摄像头」命中标签', visible(), 5);
-  search('错题');   expect('搜索「错题」命中新增的启点卡片', visible(), 1);
+  search('错题');   expect('搜索「错题」命中启点与错题工作台', visible(), 2);
   search('zzz不存在'); expect('搜索无结果', visible(), 0);
   expect('无结果时显示空状态', emptyEl.classList.contains('show'), true);
 
@@ -136,7 +138,7 @@ function testPortalFilter() {
   expect('仅保留命中的分组标题', groups.filter(g => !g.hidden).length, 1);
 
   search(''); click('all');
-  expect('清空后恢复全部', visible(), 13);
+  expect('清空后恢复全部', visible(), 16);
 }
 
 /* ============================================================

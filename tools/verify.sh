@@ -130,6 +130,7 @@ else
     "加减法:/math_game/math_game.html"
     "太阳系:/solar-system-3d/index.html"
     "量水:/water-measure-game/index.html"
+    "一席江苏:/jiangsu-flavors/index.html"
   )
   for entry in "${PAGES[@]}"; do
     name="${entry%%:*}"; path="${entry#*:}"

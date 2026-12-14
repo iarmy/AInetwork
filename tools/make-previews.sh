@@ -32,6 +32,7 @@ PAGES=(
   "math_game/math_game.html:math-game"
   "solar-system-3d/index.html:solar-system"
   "water-measure-game/index.html:water-measure"
+  "jiangsu-flavors/index.html:jiangsu-flavors"
 )
 
 # --use-fake-device-for-media-stream：给手势类页面喂一路合成视频，

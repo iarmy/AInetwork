@@ -4,7 +4,7 @@
 
 ## 一、站点清单
 
-首页按三类组织，共 **15 张站点卡片**（另有 1 个同目录子站点直通入口，合计 16 个页面入口）：
+首页按三类组织，共 **16 张站点卡片**（另有 1 个同目录子站点直通入口，合计 17 个页面入口）：
 
 ### 手势互动（需要摄像头）
 
@@ -41,6 +41,7 @@
 | 京杭大运河数字展厅 | `grand_canal_project/index.html` | 含世界遗产 / 古城镇 / 非物质遗产三个子页面 |
 | 红军长征路线图 | `long-march/long-march.html` | 沿路线逐点推进的动画演示，**途经城市自动切换历史影像**，含背景音乐 |
 | 太阳系三维动画演示 | `solar-system-3d/index.html` | Three.js 太阳系，可拖动旋转 |
+| 一席江苏 · 十三城风味长廊 | `jiangsu-flavors/index.html` | 滚轮穿行南京到徐州十三座城市，每城一道代表菜：点击画作看风味、做法与来历，含「席间一问」小测验。**单文件纯静态**，图片 / 字体 / 音频全部内嵌，离线可跑 |
 
 ---
 
@@ -52,7 +53,7 @@ AInetwork/
 ├── server.py                   # 本地静态服务器
 ├── 启动导航页.command            # 双击即启动
 ├── GitHub-Pages-部署指南.md      # 部署到 GitHub Pages + 自有域名的教程
-├── previews/                   # 首页 15 张卡片的站点截图
+├── previews/                   # 首页 16 张卡片的站点截图
 ├── tools/
 │   ├── verify.sh               # 一键自检（逻辑 + 断链 + HTTP + 运行时）
 │   ├── test-logic.js           # 首页筛选 / 出题算法 的逻辑测试（node，无需浏览器）
@@ -61,6 +62,7 @@ AInetwork/
 │   ├── check-links.py          # 全站断链扫描
 │   └── make-previews.sh        # 重新生成 previews/ 截图（内部会调用上面那个脚本）
 ├── ask-only-tutor/             # 只问不答 · 课堂 AI 助教（纯静态单页）
+├── cuoti/                      # 错题工作台 · 本地优先（单文件纯静态）
 ├── dianming/                   # 课堂点名
 ├── gesture/
 │   ├── gesture-open/           # 从「会用」到「善用」· 开场演示（培训）
@@ -68,6 +70,7 @@ AInetwork/
 │   ├── gesture-bridge/         # 隔空过桥 · 移项解方程
 │   └── gesture-shudu/          # 手势数独（主）+ 巨型全息（子站点）
 ├── grand_canal_project/        # 大运河数字展厅
+├── jiangsu-flavors/            # 一席江苏 · 十三城风味长廊（单文件纯静态）
 ├── long-march/                 # 红军长征路线图（images/ 为途经城市历史影像，授权见 CREDITS.md）
 ├── math_game/                  # 10 以内加减法
 ├── qidian/                     # 启点 · DeepSeek 学习诊所（自带 Node 服务，见 README）
