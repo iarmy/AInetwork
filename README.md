@@ -4,7 +4,7 @@
 
 ## 一、站点清单
 
-首页按三类组织，共 **16 张站点卡片**（另有 1 个同目录子站点直通入口，合计 17 个页面入口）：
+首页按三类组织，共 **17 张站点卡片**（另有 1 个同目录子站点直通入口，合计 18 个页面入口）：
 
 ### 手势互动（需要摄像头）
 
@@ -33,6 +33,7 @@
 | 只问不答 · 课堂 AI 助教 | `ask-only-tutor/index.html` | 不直接给答案的苏格拉底式课堂助教：4 个内置学科场景、6 轮上限、教师指标面板、学生复述与迁移检测，记录可导出 Markdown / CSV；**纯静态、离线可用**，也可接入 OpenAI 兼容大模型 |
 | 茶温实验台 · 建模数据采集 | `tealab/index.html` | 《茶水的最佳饮用时间》题目级数据采集：录数据、选模型、拖参数看偏差、四图同屏、逐组评语。**演示版纯前端**（两个窗口即教师端+学生端），真实课堂用本机局域网版 |
 | 错题工作台 · 本地优先 | `cuoti/index.html` | 收题（手记 / 拍照 / 试卷 PDF 选页）→ 按 1/3/7/14/30 天到期复习（先写思路再自评）→ 举一反三做变式 → 组卷打印、导出月报。**单文件、纯静态**，数据存本机 IndexedDB，可导入导出 JSON / CSV；AI 识别与出题需自填 Key（不填也能用全部本地功能）。首次打开点「载入 4 道示例题」可直接体验 |
+| MathAI 智练 · 多学科 AI 刷题 | `mathai-zhilian/index.html` | 数学分析 / 常微分方程 / 概率论 + 线性代数样例共 40 题：单选、数值填空、解答自评，提交即判题并给分步解析；错题复习册、收藏、学习报告。**GitHub Pages 纯静态版**：题目与判题在浏览器本地运行，学习记录存 localStorage；AI 教练由用户自备 DeepSeek API Key，浏览器直连 api.deepseek.com（无 Key 也能用全部刷题功能）。原 ASP.NET Core 完整版的登录 / 笔记 / 旧问答不在本站内 |
 
 ### 学科演示
 
@@ -53,7 +54,7 @@ AInetwork/
 ├── server.py                   # 本地静态服务器
 ├── 启动导航页.command            # 双击即启动
 ├── GitHub-Pages-部署指南.md      # 部署到 GitHub Pages + 自有域名的教程
-├── previews/                   # 首页 16 张卡片的站点截图
+├── previews/                   # 首页 17 张卡片的站点截图
 ├── tools/
 │   ├── verify.sh               # 一键自检（逻辑 + 断链 + HTTP + 运行时）
 │   ├── test-logic.js           # 首页筛选 / 出题算法 的逻辑测试（node，无需浏览器）
@@ -73,6 +74,7 @@ AInetwork/
 ├── jiangsu-flavors/            # 一席江苏 · 十三城风味长廊（单文件纯静态）
 ├── long-march/                 # 红军长征路线图（images/ 为途经城市历史影像，授权见 CREDITS.md）
 ├── math_game/                  # 10 以内加减法
+├── mathai-zhilian/             # MathAI 智练 · 多学科 AI 刷题（GitHub Pages 静态版，40 题）
 ├── qidian/                     # 启点 · DeepSeek 学习诊所（自带 Node 服务，见 README）
 ├── solar-system-3d/            # 太阳系三维
 └── water-measure-game/         # 量水游戏
