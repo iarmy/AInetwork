@@ -131,6 +131,8 @@ else
     "太阳系:/solar-system-3d/index.html"
     "量水:/water-measure-game/index.html"
     "一席江苏:/jiangsu-flavors/index.html"
+    "WorkBuddy 实战课:/workbuddy/index.html"
+    "DeepSeek Harness 培训:/deepseek-harness/index.html"
   )
   for entry in "${PAGES[@]}"; do
     name="${entry%%:*}"; path="${entry#*:}"

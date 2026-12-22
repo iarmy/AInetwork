@@ -67,6 +67,9 @@ def refs_in(path: str):
     for lineno, line in enumerate(text.splitlines(), 1):
         for m in REF_RE.finditer(line):
             ref = m.group(1) or m.group(2) or m.group(3) or ""
+            # JS 模板字符串里的 src="${escape(...)}" 不是真实地址，静态扫描跳过。
+            if "${" in ref:
+                continue
             if is_local(ref):
                 yield ref, lineno
 

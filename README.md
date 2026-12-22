@@ -4,7 +4,7 @@
 
 ## 一、站点清单
 
-首页按三类组织，共 **17 张站点卡片**（另有 1 个同目录子站点直通入口，合计 18 个页面入口）：
+首页按四类组织，共 **19 张站点卡片**（另有 1 个同目录子站点直通入口，合计 20 个页面入口）：
 
 ### 手势互动（需要摄像头）
 
@@ -44,6 +44,13 @@
 | 太阳系三维动画演示 | `solar-system-3d/index.html` | Three.js 太阳系，可拖动旋转 |
 | 一席江苏 · 十三城风味长廊 | `jiangsu-flavors/index.html` | 滚轮穿行南京到徐州十三座城市，每城一道代表菜：点击画作看风味、做法与来历，含「席间一问」小测验。**单文件纯静态**，图片 / 字体 / 音频全部内嵌，离线可跑 |
 
+### 培训课件
+
+| 站点 | 入口 | 说明 |
+|---|---|---|
+| WorkBuddy 实战课 · 从一句话到可验收的成果 | `workbuddy/index.html` | 8 个模块、35 页讲师版互动课件：认知 → 上手 → 办公 → 扩展 → 创造 → 落地。含讲师备注（N）、课程总览（O）、计时器（T）、演示模式（F），以及任务简报改写器、三种工作模式、验收清单、5 题小测 4 个现场互动。**单文件纯静态**，样式 / 脚本 / 截图全部内嵌，离线可跑 |
+| DeepSeek Harness 桌面端从入门到上手 | `deepseek-harness/index.html` | 20 页讲师版互动课件：界面地图、加号菜单、权限与计划、插件生态、模型接入、Token 用量与 30 分钟随堂实操。含讲师稿 / 提词台、一页纸战报，可下载 PPTX / 可编辑项目。**单文件纯静态**，离线可跑 |
+
 ---
 
 ## 二、目录结构
@@ -54,7 +61,7 @@ AInetwork/
 ├── server.py                   # 本地静态服务器
 ├── 启动导航页.command            # 双击即启动
 ├── GitHub-Pages-部署指南.md      # 部署到 GitHub Pages + 自有域名的教程
-├── previews/                   # 首页 17 张卡片的站点截图
+├── previews/                   # 首页 19 张卡片的站点截图
 ├── tools/
 │   ├── verify.sh               # 一键自检（逻辑 + 断链 + HTTP + 运行时）
 │   ├── test-logic.js           # 首页筛选 / 出题算法 的逻辑测试（node，无需浏览器）
@@ -64,6 +71,7 @@ AInetwork/
 │   └── make-previews.sh        # 重新生成 previews/ 截图（内部会调用上面那个脚本）
 ├── ask-only-tutor/             # 只问不答 · 课堂 AI 助教（纯静态单页）
 ├── cuoti/                      # 错题工作台 · 本地优先（单文件纯静态）
+├── deepseek-harness/           # DeepSeek Harness 桌面端从入门到上手（讲师版 HTML 课件 + PPTX / JSON）
 ├── dianming/                   # 课堂点名
 ├── gesture/
 │   ├── gesture-open/           # 从「会用」到「善用」· 开场演示（培训）
@@ -77,5 +85,6 @@ AInetwork/
 ├── mathai-zhilian/             # MathAI 智练 · 多学科 AI 刷题（GitHub Pages 静态版，40 题）
 ├── qidian/                     # 启点 · DeepSeek 学习诊所（自带 Node 服务，见 README）
 ├── solar-system-3d/            # 太阳系三维
-└── water-measure-game/         # 量水游戏
+├── water-measure-game/         # 量水游戏
+└── workbuddy/                  # WorkBuddy 实战课 · 从一句话到可验收的成果（讲师版单文件 HTML 课件）
 ```

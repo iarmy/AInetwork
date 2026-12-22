@@ -91,7 +91,7 @@ function testPortalFilter() {
   });
 
   const input = mkEl(), countEl = mkEl(), emptyEl = mkEl(), searchBox = mkEl();
-  const chips = ['all', 'gesture', 'class', 'subject'].map(c => {
+  const chips = ['all', 'gesture', 'class', 'subject', 'training'].map(c => {
     const el = mkEl(); el.dataset.cat = c; return el;
   });
   const byId = { q: input, count: countEl, empty: emptyEl, searchBox };
@@ -116,13 +116,14 @@ function testPortalFilter() {
   const expect = (label, got, want) =>
     got === want ? ok(label, `得到 ${got}`) : bad(label, `期望 ${want}，实际 ${got}`);
 
-  expect('初始显示全部 17 张卡片', visible(), 17);
-  expect('初始计数文案', countEl.textContent, '共 17 个站点');
+  expect('初始显示全部 19 张卡片', visible(), 19);
+  expect('初始计数文案', countEl.textContent, '共 19 个站点');
 
   click('gesture'); expect('筛选「手势互动」', visible(), 5);
   click('class');   expect('筛选「课堂工具」', visible(), 8);
   click('subject'); expect('筛选「学科演示」', visible(), 4);
-  click('all');     expect('回到「全部」', visible(), 17);
+  click('training'); expect('筛选「培训课件」', visible(), 2);
+  click('all');     expect('回到「全部」', visible(), 19);
 
   search('数独');   expect('搜索「数独」', visible(), 1);
   search('量水');   expect('搜索「量水」', visible(), 1);
@@ -130,6 +131,9 @@ function testPortalFilter() {
   search('盐水鸭'); expect('搜索「盐水鸭」关键词', visible(), 1);
   search('摄像头'); expect('搜索「摄像头」命中标签', visible(), 5);
   search('错题');   expect('搜索「错题」命中启点、错题工作台与 MathAI 智练', visible(), 3);
+  search('WorkBuddy'); expect('搜索「WorkBuddy」', visible(), 1);
+  search('Harness');   expect('搜索「Harness」', visible(), 1);
+  search('验收清单'); expect('搜索「验收清单」命中 WorkBuddy 课件', visible(), 1);
   search('zzz不存在'); expect('搜索无结果', visible(), 0);
   expect('无结果时显示空状态', emptyEl.classList.contains('show'), true);
 
@@ -138,7 +142,7 @@ function testPortalFilter() {
   expect('仅保留命中的分组标题', groups.filter(g => !g.hidden).length, 1);
 
   search(''); click('all');
-  expect('清空后恢复全部', visible(), 17);
+  expect('清空后恢复全部', visible(), 19);
 }
 
 /* ============================================================
